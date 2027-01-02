@@ -1,0 +1,28 @@
+流雲輸入法（Liuyun）— 在瀏覽器裡運作的中州韻（Rime）輸入法
+Copyright (C) 2026 fixicelo
+
+This is an unofficial browser port of the Rime input method engine
+(中州韻輸入法引擎). It is not affiliated with, endorsed by, or maintained
+by the Rime project or its authors. "Rime" is used only to describe the
+engine this extension runs; see https://rime.im/
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Source code: https://github.com/fixicelo/liuyun-ime
+License text: LICENSE (AGPL-3.0-or-later)
+
+Third-party components and their licenses are listed in
+THIRD_PARTY_LICENSES.md. Full license texts ship with the extension
+under licenses/ and are also available in public/licenses/ in the source
+repository.

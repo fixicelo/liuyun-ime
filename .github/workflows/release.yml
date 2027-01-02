@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish, e.g. v1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # 手動觸發時建置指定的 tag，而不是預設分支。
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check tag matches package.json
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          node -e "const v=require('./package.json').version; const tag=process.env.TAG; if (tag !== 'v'+v) { console.error('tag '+tag+' does not match package.json v'+v); process.exit(1) }"
+
+      - name: Cache engine assets
+        uses: actions/cache@v4
+        with:
+          path: public/engine
+          key: engine-${{ hashFiles('scripts/engine-lock.json', 'scripts/prepare-engine.mjs') }}
+      - name: Fetch pinned engine
+        run: pnpm engine:fetch
+
+      # WXT 的路徑型別由 public/ 產生；要先有 public/engine 才跑 typecheck。
+      - name: Typecheck
+        run: pnpm compile
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: Engine tests
+        run: pnpm test:engine
+
+      - name: Build Chrome zip
+        run: pnpm zip
+      - name: Build Firefox MV2 zip + sources
+        run: pnpm zip:firefox
+
+      - name: Generate checksums
+        run: |
+          cd .output
+          sha256sum *.zip > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            .output/*.zip \
+            .output/SHA256SUMS \
+            LICENSE \
+            NOTICE \
+            --title "$TAG" \
+            --generate-notes
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zips
+          path: |
+            .output/*.zip
+            .output/SHA256SUMS
+          retention-days: 30

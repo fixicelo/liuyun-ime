@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="assets/icon-128.png" type="image/png" />
+<title>流雲輸入法 · 輸入法轉換器</title>
+<meta name="description" content="把其他輸入法帶進流雲。選一個現成的輸入法，或用你找到的設定檔，這頁會幫你準備好檔案；全部在你的瀏覽器裡完成，不會上傳任何東西。" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f3f7fb" />
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="i18n.css" />
+<script>
+  // 在第一次繪製之前套用儲存的主題，避免明暗閃一下。
+  (function () {
+    try {
+      var saved = localStorage.getItem('liuyun-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (error) {}
+    var choice = document.documentElement.getAttribute('data-theme');
+    var dark = choice === 'dark' || (!choice && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0d1724' : '#f3f7fb');
+  })();
+</script>
+<style>
+  :root {
+    --bg: var(--paper);
+    --surface: var(--paper-raised);
+    --surface-2: var(--paper-deep);
+    --ink-2: var(--ink-soft);
+    --line: var(--rule);
+    --line-strong: var(--rule-strong);
+    --brand: var(--accent);
+    --brand-strong: var(--accent-deep);
+    --brand-ink: var(--on-accent);
+    --brand-soft: var(--accent-soft);
+    --radius: 14px;
+    --sans: var(--serif);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; background: var(--paper); scroll-behavior: smooth; scroll-padding-top: calc(var(--steps-h, 74px) + 18px); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16.5px/1.85 var(--sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--accent-deep); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+  /* ---------- shared site header (same language as index.html) ---------- */
+  .site-head { padding-top: 12px; }
+  .site-head-inner {
+    width: calc(100% - 40px); max-width: 1240px; margin: 0 auto; min-height: 60px;
+    padding: 6px 10px 6px 16px; display: flex; align-items: center; gap: 18px;
+    border: 1px solid var(--rule); border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 84%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  }
+  .site-head .brand { display: inline-flex; align-items: center; flex: none; gap: 10px; margin: 0; min-height: 44px; color: var(--ink); text-decoration: none; line-height: 1; }
+  .site-head .brand:hover { color: var(--ink); }
+  .site-head .brand img { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+  .brand-name { font-size: 17.5px; font-weight: 500; letter-spacing: .1em; white-space: nowrap; }
+  .brand-sep { color: var(--rule-strong); font-size: 14px; }
+  .brand-here { font-size: 13.5px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+  .head-actions { display: flex; align-items: center; flex: none; gap: 8px; margin-left: auto; }
+  .head-home { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; font-size: 13.5px; color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
+  .head-home:hover { color: var(--accent); border-color: var(--accent); }
+  .site-head .theme-btn { width: 42px; height: 42px; border-color: var(--rule); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 24px 72px; }
+  .hero { position: relative; isolation: isolate; overflow: clip; padding-top: clamp(40px, 5.5vw, 66px); margin-bottom: clamp(26px, 3.5vw, 40px); }
+  .hero > :not(.hero-drift) { position: relative; z-index: 1; }
+  .hero-drift {
+    position: absolute; left: 50%; top: clamp(-260px, -18vw, -110px); z-index: 0;
+    width: min(1180px, 150vw); aspect-ratio: 1440 / 640;
+    transform: translateX(-50%); color: var(--sky); opacity: .24; pointer-events: none;
+  }
+  .wind { display: block; width: 100%; height: 100%; }
+  h1 { margin: 0; font-size: clamp(2.25rem, 5.1vw, 3.7rem); line-height: 1.25; font-weight: 300; letter-spacing: .01em; text-wrap: balance; }
+  h1::before { content: ""; display: block; width: 36px; height: 2px; margin-bottom: 18px; background: var(--accent); }
+  .lead { margin: clamp(12px, 2vw, 18px) 0 0; max-width: 44em; color: var(--ink-soft); font-size: clamp(15px, 1.2vw, 17px); line-height: 1.95; text-wrap: pretty; }
+  .steps {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px 20px;
+    min-height: 60px; margin: 0 -24px 26px; padding: 10px 24px;
+    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .steps ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .steps li { display: flex; align-items: center; gap: 4px; }
+  .steps li + li::before { content: ""; width: 12px; height: 1px; background: var(--line-strong); }
+  .steps ol a {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px 4px 7px;
+    border: 1px solid transparent; border-radius: 999px;
+    color: var(--ink-2); font-size: 14px; line-height: 1.5; text-decoration: none; white-space: nowrap;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  .steps ol a:hover { border-color: var(--line); background: var(--surface); color: var(--brand); }
+  .step-n {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--line); color: var(--ink-2); font-size: 12px; font-weight: 700; line-height: 1;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .steps ol a[aria-current="step"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+  .steps ol a[aria-current="step"] .step-n { background: var(--brand); color: var(--brand-ink); }
+  .steps ol a.is-done .step-n { background: var(--ok); color: var(--brand-ink); }
+  .steps-more { display: flex; gap: 16px; margin-left: auto; }
+  .steps-more a { display: inline-flex; align-items: center; min-height: 36px; color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+  .steps-more a:hover { color: var(--brand); }
+  @media (pointer: coarse) {
+    .steps ol a, .steps-more a { min-height: 44px; }
+    .progress-foot button, .tip-actions button, .nudge button, #retry, #pick-convert { min-height: 44px; }
+  }
+  .panel, details.info { scroll-margin-top: calc(var(--steps-h, 60px) + 16px); }
+  .panel {
+    margin: 0 0 22px; padding: 28px 30px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .panel-head { margin-bottom: 18px; }
+  h2 { margin: 0; font-size: clamp(1.35rem, 2.1vw, 1.7rem); line-height: 1.4; letter-spacing: 0; font-weight: 700; }
+  .step-tag {
+    display: inline-grid; place-items: center; vertical-align: middle; width: 26px; height: 26px; margin-right: 10px;
+    border-radius: 50%; background: var(--brand); color: var(--brand-ink); font-size: 14px; font-weight: 700; line-height: 1;
+  }
+  .sub { margin: 6px 0 0; color: var(--ink-soft); font-size: 14.5px; line-height: 1.85; }
+  .aside { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .filters button {
+    min-height: 32px; padding: 4px 13px; border-radius: 999px; border-color: var(--line);
+    background: var(--surface); color: var(--ink-2); font-size: 13.5px;
+  }
+  .filters button[aria-pressed="true"],
+  .filters button[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+  @media (pointer: coarse) {
+    .filters button { min-height: 44px; }
+  }
+  .presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .preset {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%;
+    padding: 12px 15px 13px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; position: relative;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .preset:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
+  .preset.is-active, .preset.is-active:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
+  .preset:disabled { opacity: .55; cursor: default; }
+  .preset .nm { font-size: 15.5px; font-weight: 650; line-height: 1.45; }
+  .preset .nt { font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .preset .dp { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--warn); }
+  .preset .dp.ok { color: var(--muted); }
+  .preset .rp { margin-top: 2px; font: 11.5px/1.5 var(--mono); color: var(--muted); }
+  .preset .last {
+    position: absolute; top: 10px; right: 12px; padding: 1px 8px; border: 1px solid var(--brand); border-radius: 999px;
+    background: var(--brand-soft); color: var(--brand); font-size: 11.5px; font-weight: 650; line-height: 1.6;
+  }
+  .pick-action {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    margin-top: 16px; padding: 12px 14px 12px 16px;
+    border: 1px solid var(--brand); border-radius: 12px; background: var(--brand-soft);
+    scroll-margin-block: 18px;
+  }
+  .pick-action[hidden] { display: none; }
+  .pick-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.7; }
+  .pick-kicker { color: var(--brand); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
+  .pick-copy strong { font-size: 16px; }
+  .pick-hint { flex-basis: 100%; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .pick-action .primary { flex: none; }
+  .fold {
+    margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+  }
+  .fold > summary { padding: 12px 15px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .fold > summary:hover { color: var(--brand); }
+  .fold-body { padding: 4px 15px 18px; border-top: 1px solid var(--line); }
+  .fold-body .note { margin: 12px 0 0; }
+  .field { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row .grow { flex: 1 1 320px; }
+  input[type=text] {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 10px;
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 14px;
+  }
+  input[type=text]::placeholder { color: var(--muted); opacity: .8; }
+  button {
+    font: inherit; font-size: 14px; padding: 11px 16px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 650; }
+  button.primary:hover:not(:disabled) { background: var(--brand-strong); border-color: var(--brand-strong); color: var(--brand-ink); }
+  .status { margin: 0; min-height: 1.7em; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .progress-bar { height: 8px; margin: 10px 0 0; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .progress-bar > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--brand); transition: width .2s linear; }
+  .progress-bar.is-indeterminate > span { width: 100%; opacity: .3; }
+  .progress-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .progress-file { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12.5px/1.6 var(--mono); color: var(--muted); }
+  .progress-foot button, .tip-actions button, .nudge button { flex: none; padding: 7px 14px; font-size: 13.5px; }
+  .notice {
+    margin-top: 12px; padding: 11px 14px; border: 1px solid transparent; border-radius: 10px;
+    font-size: 13.5px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere;
+  }
+  .notice.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+  .notice.err { background: var(--err-bg); border-color: var(--err-line); color: var(--err); }
+  .notice.tip { margin-top: 16px; border-color: var(--brand); background: var(--brand-soft); color: var(--ink); white-space: normal; }
+  .notice.tip p { margin: 0; }
+  .notice.info { background: var(--brand-soft); border-color: var(--line); color: var(--ink); }
+  .tip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+  .tip-feedback { font-size: 13px; color: var(--muted); }
+  #retry { margin-top: 10px; }
+  .result { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .result:focus { outline: none; }
+  .result-top { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .result-kicker { margin: 0 0 2px; color: var(--ok); font-size: 12.5px; font-weight: 700; letter-spacing: .08em; }
+  h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+  .result-meta { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+  .result-source { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .result-top button { flex: none; min-width: 132px; padding: 12px 20px; font-size: 15px; }
+  .hint { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+  .next { margin: 10px 0 0; font-size: 14px; }
+  .next a { font-weight: 600; text-decoration: none; }
+  .next a:hover { text-decoration: underline; }
+  .filefold { margin-top: 14px; }
+  .filefold > summary { font-size: 13.5px; color: var(--muted); cursor: pointer; }
+  .files {
+    margin-top: 10px; padding: 10px 12px; max-height: 220px; overflow: auto;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+    font: 12.5px/1.7 var(--mono); color: var(--muted);
+  }
+  .files div { white-space: nowrap; }
+  .ck-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 28px; margin: 0 0 6px; }
+  .ck-count { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .ck-note { margin: 0 0 10px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+  .linkish {
+    min-height: 0; padding: 0; border: 0; background: none; color: var(--brand);
+    font-size: 13.5px; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .linkish:hover:not(:disabled) { border-color: transparent; background: none; color: var(--brand-strong); }
+  .checklist { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .checklist li { border-bottom: 1px solid var(--line); }
+  .checklist label { display: flex; align-items: flex-start; gap: 12px; padding: 14px 2px; cursor: pointer; }
+  .checklist input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--brand); cursor: pointer; }
+  .checklist b { display: block; font-size: 15px; font-weight: 650; line-height: 1.55; }
+  .ck-sub { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+  .checklist li.is-done b { color: var(--muted); }
+  .ck-link { margin: -6px 0 12px 32px; font-size: 13px; }
+  .ck-done {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: 10px;
+    background: color-mix(in srgb, var(--ok) 10%, var(--surface)); color: var(--ok); font-size: 14px; font-weight: 600;
+  }
+  .nudge {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+    margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--brand); border-radius: 12px; background: var(--brand-soft);
+  }
+  .nudge p { flex: 1 1 240px; margin: 0; font-size: 14px; line-height: 1.6; }
+  @media (pointer: coarse) {
+    .linkish { min-height: 44px; padding: 10px 0; }
+  }
+  .callout {
+    margin: 20px 0 0; padding: 12px 14px; border-left: 3px solid var(--brand);
+    border-radius: 0 8px 8px 0; background: var(--brand-soft);
+    font-size: 13.5px; line-height: 1.65; color: var(--ink-2);
+  }
+  .callout b { color: var(--ink); }
+  kbd, code {
+    font: .84em/1.5 var(--mono); padding: 1px 5px; border-radius: 5px;
+    background: color-mix(in srgb, var(--muted) 13%, transparent);
+    color: var(--ink);
+  }
+  .extras { margin-top: 34px; border-top: 1px solid var(--line); }
+  details.info { border-bottom: 1px solid var(--line); }
+  details.info > summary { padding: 15px 2px; font-size: 15px; font-weight: 650; cursor: pointer; }
+  details.info > summary:hover { color: var(--brand); }
+  .info-body { padding: 0 2px 20px; font-size: 14px; color: var(--ink-2); }
+  .info-body > p { margin: 0 0 10px; }
+  .info-body > p:last-child { margin-bottom: 0; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .trouble { display: grid; }
+  .trouble > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .trouble > div:first-child { border-top: 0; padding-top: 0; }
+  .trouble b { font-size: 13.5px; }
+  .trouble p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .faq details { margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+  .faq details:first-child { border-top: 0; padding-top: 0; }
+  .faq details:last-child { padding-bottom: 0; }
+  .faq summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .faq p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12.5px; line-height: 1.85; color: var(--muted); }
+  footer p { margin: 0 0 4px; }
+  @media (max-width: 640px) {
+    .site-head { padding-top: 8px; }
+    .site-head-inner { width: calc(100% - 20px); padding: 6px 8px 6px 12px; min-height: 56px; gap: 10px; }
+    .head-home { display: none; }
+    main { padding: 0 16px 56px; }
+    .hero { padding-top: 30px; }
+    .steps { min-height: 0; margin: 0 -16px 16px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+    .steps::-webkit-scrollbar { display: none; }
+    .steps ol { gap: 2px; }
+    .steps li + li::before { display: none; }
+    .steps ol a { gap: 5px; padding: 4px 8px 4px 6px; font-size: 13.5px; }
+    .steps-more { display: none; }
+    .panel { padding: 22px 18px; }
+    .presets { grid-template-columns: 1fr; }
+    .pick-action .primary { width: 100%; }
+    .result-top { align-items: stretch; }
+    .result-top button { width: 100%; }
+    .trouble > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (max-width: 460px) {
+    html[lang="en"] .brand-sep, html[lang="en"] .brand-here { display: none; }
+  }
+  @media (max-width: 380px) {
+    .brand-sep, .brand-here { display: none; }
+    .site-head .brand-name { font-size: 15px; }
+    h1 { font-size: 2rem; }
+    .steps { padding: 6px 8px; }
+    .steps ol a { gap: 4px; padding: 4px 6px 4px 5px; font-size: 13px; }
+    .step-n { width: 20px; height: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="wind" viewBox="0 0 1440 640">
+    <g fill="none" stroke-width="1.1" stroke-linecap="round">
+      <path d="M-60 412 C 170 320 350 330 536 392 C 712 450 862 520 1044 472 C 1200 432 1290 352 1500 366" stroke="var(--accent)" opacity=".55" />
+      <path d="M-60 434 C 170 342 350 352 536 414 C 712 472 862 542 1044 494 C 1200 454 1290 374 1500 388" stroke="currentColor" opacity=".85" />
+      <path d="M-60 456 C 170 364 350 374 536 436 C 712 494 862 564 1044 516 C 1200 476 1290 396 1500 410" stroke="currentColor" opacity=".65" />
+      <path d="M-60 478 C 170 386 350 396 536 458 C 712 516 862 586 1044 538 C 1200 498 1290 418 1500 432" stroke="currentColor" opacity=".45" />
+      <path d="M-60 500 C 170 408 350 418 536 480 C 712 538 862 608 1044 560 C 1200 520 1290 440 1500 454" stroke="currentColor" opacity=".25" />
+    </g>
+  </symbol>
+</svg>
+<header class="site-head" id="site-head">
+  <div class="site-head-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/icon-128.png" width="32" height="32" alt="" />
+      <span class="brand-name">流雲輸入法</span>
+    </a>
+    <span class="brand-sep" aria-hidden="true">／</span>
+    <span class="brand-here">轉換工具</span>
+    <div class="head-actions">
+      <a class="head-home" href="index.html">← 首頁</a>
+      <details class="theme-picker">
+        <summary class="theme-btn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor"/></svg>
+          <span class="sr-only">色彩主題</span>
+        </summary>
+        <div class="theme-panel" role="group" aria-label="色彩主題">
+          <p class="theme-head">外觀</p>
+          <button type="button" data-theme-value="system">跟隨系統</button>
+          <button type="button" data-theme-value="light">淺色</button>
+          <button type="button" data-theme-value="dark">深色</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<main>
+  <header class="hero" id="top">
+    <div class="hero-drift" aria-hidden="true">
+      <svg class="wind" viewBox="0 0 1440 640" focusable="false"><use href="#wind" /></svg>
+    </div>
+    <h1>輸入法轉換器</h1>
+    <p class="lead">想把其他輸入法帶進流雲？選一個現成的輸入法，或貼上你找到的設定檔。這頁會幫你準備好檔案，之後照著「匯入」的步驟做就可以。全部在你的瀏覽器裡完成，不會上傳任何東西。</p>
+    <div class="notice tip" id="mobile-tip" role="note" hidden>
+      <p>流雲是桌面版 Chrome／Edge／Firefox 的擴充功能，手機瀏覽器無法安裝，也無法匯入 zip。請在電腦上開啟這個頁面。</p>
+      <div class="tip-actions">
+        <button id="copy-link" type="button">複製頁面連結</button>
+        <span class="tip-feedback" id="copy-feedback" role="status"></span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="流程步驟">
+    <ol>
+      <li><a href="#choose"><span class="step-n" aria-hidden="true">1</span>選方案</a></li>
+      <li><a href="#pack"><span class="step-n" aria-hidden="true">2</span>打包</a></li>
+      <li><a href="#import"><span class="step-n" aria-hidden="true">3</span>匯入</a></li>
+      <li><a href="#trouble"><span class="step-n" aria-hidden="true">4</span>疑難排解</a></li>
+    </ol>
+    <div class="steps-more">
+      <a href="#install-first">安裝流雲</a>
+      <a href="#faq">常見問題</a>
+    </div>
+  </nav>
+
+  <section class="panel" id="choose" aria-labelledby="choose-title">
+    <div class="panel-head">
+      <h2 id="choose-title"><span class="step-tag" aria-hidden="true">1</span>選一個方案</h2>
+      <p class="sub">以下是流雲沒有內建的輸入法（包括方言）。先選一個，再按「開始轉換」；打包完成後，再按「下載 zip」。</p>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="依語言篩選方案"></div>
+    <div class="presets" id="presets"></div>
+    <div class="pick-action" id="pick-action" hidden>
+      <p class="pick-copy"><span class="pick-kicker">已選方案</span><strong id="pick-name"></strong><span class="pick-hint">按「開始轉換」後，才會下載檔案並打包；完成後再按「下載 zip」，把檔案存到你的電腦。</span></p>
+      <button class="primary" id="pick-convert" type="button">開始轉換</button>
+    </div>
+    <p class="aside">注音、速成、倉頡五代、五筆、雙拼已隨流雲內建；行列、吳語、中古音、粵拼等也可在「輸入方案」頁按需要安裝，不用在這裡轉換。</p>
+
+    <details class="fold" id="repo-fold">
+      <summary>找不到想用的？貼上 GitHub 網址</summary>
+      <div class="fold-body">
+        <label class="field" for="repo">例如 <code>iDvel/rime-ice</code>、<code>https://github.com/rime/rime-cangjie</code>，或加 <code>@分支</code></label>
+        <div class="row">
+          <div class="grow">
+            <input id="repo" type="text" placeholder="owner/repo、GitHub 網址或 owner/repo@分支" autocomplete="off" spellcheck="false" />
+          </div>
+          <button class="primary" id="convert" type="button">開始轉換</button>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <section class="panel" id="pack" aria-labelledby="pack-title">
+    <div class="panel-head">
+      <h2 id="pack-title"><span class="step-tag" aria-hidden="true">2</span>打包</h2>
+      <p class="sub" id="pack-sub">還沒開始。先在上面選一個方案（或貼上 GitHub 倉庫），這裡就會顯示下載與打包的進度。</p>
+    </div>
+
+    <div class="progress" id="progress" hidden>
+      <p class="status" id="status"></p>
+      <p class="sr-only" id="status-live" role="status" aria-live="polite"></p>
+      <div class="progress-bar" id="progress-bar" role="progressbar" aria-label="下載進度" aria-valuemin="0" aria-valuemax="100"><span id="progress-fill"></span></div>
+      <div class="progress-foot">
+        <p class="progress-file" id="progress-file" aria-hidden="true"></p>
+        <button id="cancel" type="button">取消</button>
+      </div>
+    </div>
+
+    <div class="notice warn" id="warnbox" hidden></div>
+    <div class="notice info" id="infobox" hidden></div>
+    <div class="notice err" id="errbox" role="alert" hidden></div>
+    <button id="retry" type="button" hidden>重試</button>
+
+    <section class="result" id="result" tabindex="-1" hidden aria-labelledby="result-title">
+      <div class="result-top">
+        <div>
+          <p class="result-kicker">打包完成</p>
+          <h3 id="result-title">zip 可以下載了</h3>
+          <p class="result-meta" id="meta"></p>
+          <p class="result-source" id="source"></p>
+        </div>
+        <button class="primary" id="download" type="button">下載 zip</button>
+      </div>
+      <p class="hint" id="download-hint"></p>
+      <p class="next"><a href="#import">下一步：匯入流雲 ↓</a></p>
+      <details class="filefold">
+        <summary>檔案清單</summary>
+        <div class="files" id="files"></div>
+      </details>
+    </section>
+  </section>
+
+  <section class="panel" id="import" aria-labelledby="import-title">
+    <div class="panel-head">
+      <h2 id="import-title"><span class="step-tag" aria-hidden="true">3</span>匯入流雲（約 1 分鐘）</h2>
+      <p class="sub">下載好的 zip 不用解壓縮，直接選它安裝。下載完成會自動打勾；其餘做完一步就打個勾，進度會記在這台電腦上。</p>
+    </div>
+
+    <div class="ck-head">
+      <p class="ck-count" id="ck-count" role="status"></p>
+      <button class="linkish" id="ck-reset" type="button" hidden>清除進度</button>
+    </div>
+    <p class="ck-note" id="ck-note" hidden></p>
+    <ul class="checklist" id="checklist"></ul>
+    <p class="ck-done" id="ck-done" role="status" hidden>全部完成！到任何網頁的輸入框打幾個字試試；想換別的方案，就回上面重新打包一個 zip。</p>
+    <div class="nudge" id="nudge" role="group" aria-label="匯入結果" hidden>
+      <p><b>匯入了嗎？</b>照著步驟做完的話，到任何輸入框打幾個字試試。</p>
+      <button type="button" id="nudge-ok">成功了</button>
+      <button type="button" id="nudge-stuck">卡住了</button>
+      <button class="linkish" type="button" id="nudge-later">先不要</button>
+    </div>
+
+    <p class="callout"><b>最常卡住的一步：先把系統輸入法切到英文</b>（ABC／ENG）。系統還在中文模式時，按鍵會先被作業系統吃掉，流雲收不到字。另外，網址欄、PDF 與 <code>chrome://</code> 頁面不能輸入，這是瀏覽器限制。</p>
+
+    <details class="fold">
+      <summary>匯入後想移除、更新或看裝了什麼？</summary>
+      <div class="fold-body">
+        <p class="note">
+          在「輸入方案」按右上角的「自訂／匯入 .cin」打開「自訂方案」：每個方案列的 <code>⋯</code> 選單可以檢視 YAML、更新到新版本、檢查更新或移除；按列上的 ☆／★ 決定要不要放進 popup 與快速選單。
+          要更新既有方案，重新下載新 zip 再匯入一次即可。若檔案內容和第一次安裝時不同，擴充會先問你要不要「重新信任」；同意後才會覆蓋該方案的檔案。
+        </p>
+      </div>
+    </details>
+    <details class="fold">
+      <summary>zip 裡要有什麼，方案才跑得動？</summary>
+      <div class="fold-body">
+        <p class="note">
+          至少要有 <code>*.schema.yaml</code> 和它引用的 <code>*.dict.yaml</code>；有 OpenCC 轉換就要帶 <code>opencc/*.txt</code> 和對應的 <code>*.json</code>。
+          轉換器已自動處理常見結構；如果方案依賴流雲未支援的桌面外掛（例如八股文／octagram），部分功能可能沒有反應，但基本打字通常可用。
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <div class="extras">
+    <details class="info" id="install-first">
+      <summary>還沒安裝流雲？</summary>
+      <div class="info-body">
+        <p>商店版正準備送審，尚未開放安裝。目前可從 GitHub Releases 下載 v1.0.0 壓縮檔；也可以看<a href="index.html#start">首頁的安裝步驟</a>。</p>
+        <p class="note">這個轉換工具不用安裝流雲也可以用；準備好的檔案，要等安裝流雲之後才匯入。</p>
+      </div>
+    </details>
+
+    <details class="info" id="trouble">
+      <summary><span class="step-tag" aria-hidden="true">4</span>卡住了？</summary>
+      <div class="info-body">
+        <div class="trouble">
+          <div><b>打完字沒候選</b><p>系統輸入法還是中文 → 切英文（ABC／ENG）。或剛匯入還沒部署完，等一下或到「輸入方案」看狀態。</p></div>
+          <div><b>部署失敗</b><p>到「設定 → 進階」看 Rime log 的錯誤行；多半是 zip 缺 <code>*.dict.yaml</code>、OpenCC 字典，或方案依賴桌面外掛。轉換時抓取下來的檔案清單會列在「缺了幾個檔」的警告裡，可先看是不是有檔案下載失敗。</p></div>
+          <div><b>zip 只有幾個檔</b><p>倉庫沒有 recipe（Plum 的打包清單）時，轉換器會用一般規則挑檔（schema、詞典、Lua、opencc 等，並附上 LICENSE），但認不得特殊路徑；若匯入失敗，可改用有 recipe 的倉庫，或把缺的檔案補進 zip 再匯入。</p></div>
+          <div><b>方案裝了但 popup 看不到</b><p>主方案安裝後會自動加入快速選單；看不到的話（或想加入同一個 zip 裡的變體方案），打開「自訂方案」對話框，按方案列上的 ☆ 加入快速選單（★ 表示已加入）。</p></div>
+          <div><b>某些網站打不出字</b><p>網址欄、PDF viewer、<code>chrome://</code>、純 canvas 編輯器沒有注入；封閉 shadow DOM 或 <code>sandbox</code> iframe 也不行。可在「網站規則」加排除。</p></div>
+          <div><b>轉換很久</b><p>大方案（霧凇、福建話這類）要抓幾十個檔，等一兩分鐘正常。轉換器不會快取，每次按都會重新抓一份。</p></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="info" id="faq">
+      <summary>常見問題</summary>
+      <div class="info-body faq">
+        <details>
+          <summary>匯入 zip 會不會蓋掉我原本的方案和設定？</summary>
+          <p>不會在你沒同意的情況下蓋掉。轉換器原樣收錄倉庫裡的檔案（<code>default.yaml</code>、<code>*.custom.yaml</code>、內建方案的 <code>*.schema.yaml</code>、<code>.lua</code> 都照收；只有路徑不合法的檔案不收）。匯入時若某個路徑已經有檔案（上次匯入的、流雲內建的、或共用資料夾的），擴充會跳出視窗，並列「現有內容」與「新內容」讓你比較；按「全部覆蓋並匯入」才會取代，按取消則整個不匯入。只有你按「移除」才會刪掉這個自訂方案。</p>
+        </details>
+        <details>
+          <summary>為什麼要自己下載 zip，不直接在擴充裡按安裝？</summary>
+          <p>擴充也能從 GitHub／Plum 直接安裝方案（在「自訂方案」對話框貼配方），但那條路會略過 <code>.lua</code>。這個網頁的用途是把倉庫先打包成 zip（原樣收錄，包括 <code>.lua</code> 與 <code>LICENSE</code>），讓你從本機 zip 一次匯入。轉換只在瀏覽器裡進行，資料不會上傳。</p>
+        </details>
+        <details>
+          <summary>zip 裡的 .lua 安全嗎？</summary>
+          <p>它會在部署後被 librime-lua 執行，效果跟桌面版 Rime 一樣——所以請只轉換你信任的倉庫。轉換器只是搬檔案，不會改寫腳本內容。</p>
+        </details>
+        <details>
+          <summary>轉換時要連網嗎？之後呢？</summary>
+          <p>轉換要（向 GitHub／jsDelivr 抓檔案）；匯入後打字完全離線，不會把按鍵或詞庫傳出去。</p>
+        </details>
+        <details>
+          <summary>方案的授權怎麼算？</summary>
+          <p>方案著作權屬原作者。轉換器會附上倉庫裡的 <code>LICENSE</code> 等授權檔，請保留；如果倉庫沒有授權檔就沒有東西可附。若方案禁止再散布，請只用於自己安裝，不要公開分享 zip。</p>
+        </details>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    <p><a href="index.html">← 回到流雲輸入法首頁</a></p>
+    <p>轉換器只讀取你指定倉庫的資料檔；方案授權仍屬原作者，請保留授權檔。</p>
+    <p>流雲輸入法：<a href="https://github.com/fixicelo/liuyun-ime" rel="noreferrer">github.com/fixicelo/liuyun-ime</a></p>
+    <p><a href="#top">↑ 回到頂部</a></p>
+  </footer>
+</main>
+
+<script src="converter-core.js"></script>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="theme.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const core = window.ConverterCore;
+  const { LIMITS, parseRepoInput, parseRecipe, selectFiles, buildZip } = core;
+
+  // ---------- 小工具 ----------
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status');
+  const warnEl = $('warnbox');
+  const infoEl = $('infobox');
+  const errEl = $('errbox');
+  const filesEl = $('files');
+  const metaEl = $('meta');
+  const sourceEl = $('source');
+  const resultEl = $('result');
+  const downloadBtn = $('download');
+  const downloadHint = $('download-hint');
+  const convertBtn = $('convert');
+  const pickActionEl = $('pick-action');
+  const pickNameEl = $('pick-name');
+  const pickConvertBtn = $('pick-convert');
+  const presetsEl = $('presets');
+  const filtersEl = $('filters');
+  const packEl = $('pack');
+  const packSubEl = $('pack-sub');
+  const progressEl = $('progress');
+  const barEl = $('progress-bar');
+  const fillEl = $('progress-fill');
+  const progressFileEl = $('progress-file');
+  const cancelBtn = $('cancel');
+  const retryBtn = $('retry');
+  const checklistEl = $('checklist');
+  const ckCountEl = $('ck-count');
+  const ckNoteEl = $('ck-note');
+  const ckDoneEl = $('ck-done');
+  const ckResetBtn = $('ck-reset');
+  const nudgeEl = $('nudge');
+  const stepsEl = $('steps');
+
+  // ---------- 記住進度 ----------
+  // localStorage 可能被停用（無痕、隱私設定）；讀不到就當作沒有記錄，不影響轉換。
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(`rime-converter:${key}`);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try { localStorage.setItem(`rime-converter:${key}`, JSON.stringify(value)); } catch { /* 不記也沒關係 */ }
+    },
+  };
+
+  let current = null; // { owner, repo, ref, files, blob, controller }
+  let convertSeq = 0; // 每次轉換遞增；舊的非同步結果看到不是自己就丟掉
+  let abortController = null;
+  let lastOptions = {}; // 最近一次轉換的選項；取消或失敗後按「重試」時沿用
+  let activeRepo = ''; // 這次選定的 owner/repo（標示方案卡片、步驟列）
+  let lastRepo = store.get('last', ''); // 上次成功打包的 owner/repo
+  let activeLang = '';
+
+  // 常見方案：先選方案，再按「開始轉換」；打包完成後由使用者自己按「下載 zip」。
+  // repo 後面可加 @ref；note 是給使用者看的說明。
+  // 只列方案庫沒收錄、但常見的方案；rime-contrib 的 rime/rime-* 已內建或
+  // 可在擴充「輸入方案」頁直接啟用／安裝，不必繞網頁。
+  const PRESETS = [
+    { name: '兩廣粵拼', repo: 'CanCLID/rime-loengfan', lang: '粵語', note: '粵語兩分', dep: { name: '倉頡五代', builtin: true } },
+    { name: '台語方音', repo: 'YuRen-tw/rime-taigi-tps', lang: '台語', note: '台語注音式輸入（四縣、海陸腔）' },
+    { name: '古粵語', repo: 'leimaau/old-Cantonese', lang: '粵語', note: '1838／1856 粵語韻書（MIT）' },
+    { name: '台山話', repo: 'pearapple123/rime-hoisanva', lang: '粵語', note: '四邑台山話', dep: { name: '朙月拼音', builtin: true } },
+    { name: '福建話', repo: 'hokkien-writing/rime-hokkien', lang: '福建', note: '白話字／台羅／閩拼，含 Lua' },
+    { name: '潮州話', repo: 'OpenTeochew/rime-teochew', lang: '潮州', note: '潮州話拍字，含 Lua' },
+    { name: '梅惠客家', repo: 'syndict/Syndict-Rime-Hakka-Input-Method', lang: '客家', note: '梅州、惠州客家，含 Lua', prefix: 'dist/' },
+    { name: '霧凇拼音', repo: 'iDvel/rime-ice', lang: '拼音', note: '完整拼音方案（詞庫、簡繁、表情）' },
+  ];
+
+  const sameRepo = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const presetFor = (repo) => PRESETS.find((preset) => sameRepo(preset.repo, repo));
+
+  function depLine(preset) {
+    if (!preset.dep) return '';
+    const text = preset.dep.builtin ? `需${preset.dep.name}（流雲已內建）` : `需先裝${preset.dep.name}`;
+    return `<span class="dp${preset.dep.builtin ? ' ok' : ''}">${text}</span>`;
+  }
+
+  function renderPresets() {
+    presetsEl.innerHTML = PRESETS.map((preset, index) =>
+      `<button type="button" class="preset" data-preset="${index}" data-lang="${preset.lang}"${activeLang && preset.lang !== activeLang ? ' hidden' : ''}>
+        <span class="nm">${preset.name}</span>
+        <span class="nt">${preset.note}</span>
+        ${depLine(preset)}
+        <span class="rp">${preset.repo}</span>
+      </button>`).join('');
+    markPresets();
+  }
+
+  // 標出這次選定的方案與上次用過的方案（不整批重繪，鍵盤焦點才不會跑掉）。
+  function markPresets() {
+    presetsEl.querySelectorAll('.preset').forEach((button) => {
+      const preset = PRESETS[Number(button.dataset.preset)];
+      const active = sameRepo(preset.repo, activeRepo);
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+      const badge = button.querySelector('.last');
+      const want = sameRepo(preset.repo, lastRepo);
+      if (want && !badge) {
+        const span = document.createElement('span');
+        span.className = 'last';
+        span.textContent = '上次用過';
+        button.appendChild(span);
+      } else if (!want && badge) {
+        badge.remove();
+      }
+    });
+  }
+
+  function showPickAction(preset) {
+    pickNameEl.textContent = preset.name;
+    pickActionEl.hidden = false;
+  }
+
+  function renderFilters() {
+    const langs = ['', ...new Set(PRESETS.map((preset) => preset.lang))];
+    filtersEl.innerHTML = langs.map((lang) =>
+      `<button type="button" data-lang="${lang}" aria-pressed="${lang === activeLang}">${lang || '全部'}</button>`).join('');
+  }
+
+  filtersEl.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-lang]') : null;
+    if (!button) return;
+    activeLang = button.dataset.lang;
+    filtersEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    renderPresets();
+  });
+
+  presetsEl.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-preset]') : null;
+    if (!button) return;
+    const preset = PRESETS[Number(button.dataset.preset)];
+    if (!preset) return;
+    $('repo').value = preset.repo;
+    activeRepo = preset.repo;
+    markPresets();
+    showPickAction(preset);
+    updateSteps();
+    announce(`已選 ${preset.name}。按「開始轉換」繼續`);
+    pickActionEl.scrollIntoView({
+      block: 'nearest',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  });
+
+  const fmtBytes = (n) => {
+    if (n < 1024) return n + ' B';
+    const units = ['KB', 'MB', 'GB'];
+    let v = n / 1024, i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return `${v.toFixed(v >= 100 ? 0 : 1)} ${units[i]}`;
+  };
+
+  const setStatus = (text) => { statusEl.textContent = text || ''; };
+  const quietBoxes = () => {
+    warnEl.textContent = '';
+    warnEl.hidden = true;
+    infoEl.textContent = '';
+    infoEl.hidden = true;
+    errEl.textContent = '';
+    errEl.hidden = true;
+    retryBtn.hidden = true;
+  };
+  const showWarn = (text) => { warnEl.textContent = text; warnEl.hidden = false; };
+  const showInfo = (text) => { infoEl.textContent = text; infoEl.hidden = false; };
+  const showErr = (text) => { errEl.textContent = text; errEl.hidden = false; };
+  const listNames = (names) => names.length <= 8
+    ? names.join('、')
+    : `${names.slice(0, 8).join('、')}…等 ${names.length} 個`;
+
+  // ---------- 進度的畫面 ----------
+  const zipName = (job) => `${job.repo}-rime.zip`;
+  const announce = (text) => { $('status-live').textContent = text; };
+  const fmtEta = (seconds) => {
+    const s = Math.max(1, Math.round(seconds));
+    return s < 60 ? `約 ${s} 秒` : `約 ${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, '0')} 秒`;
+  };
+  function setIndeterminate() {
+    barEl.classList.add('is-indeterminate');
+    barEl.removeAttribute('aria-valuenow');
+    fillEl.style.width = '';
+  }
+  function setBar(ratio) {
+    const pct = Math.max(0, Math.min(1, ratio)) * 100;
+    barEl.classList.remove('is-indeterminate');
+    barEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+    fillEl.style.width = `${pct.toFixed(1)}%`;
+  }
+  function beginProgress() {
+    packEl.hidden = false;
+    progressEl.hidden = false;
+    retryBtn.hidden = true;
+    packSubEl.textContent = '正在把方案抓下來、壓成 zip。';
+    setIndeterminate();
+    setStatus('解析分支…');
+    progressFileEl.textContent = '';
+    announce('開始轉換');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    packEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+  function endProgress() {
+    progressEl.hidden = true;
+    progressFileEl.textContent = '';
+  }
+  function showPackIdle(text) {
+    packEl.hidden = false;
+    progressEl.hidden = true;
+    retryBtn.hidden = true;
+    packSubEl.textContent = text;
+    updateSteps();
+  }
+  function failConversion(message) {
+    endProgress();
+    packSubEl.textContent = '轉換沒有完成。';
+    showErr(message);
+    retryBtn.hidden = false;
+    updateSteps();
+  }
+
+  // ---------- 網路 ----------
+  // 計時器涵蓋整個回應（headers + body），而且 body 是邊讀邊限量。
+  async function fetchTimed(url, { signal, ms = 20000, headers, as = 'text', maxBytes } = {}) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, ms);
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener('abort', onAbort, { once: true });
+    }
+    try {
+      const res = await fetch(url, { headers, signal: controller.signal });
+      if (!res.ok) return { ok: false, status: res.status, statusText: res.statusText };
+      if (as === 'bytes') return { ok: true, body: await readLimitedBytes(res, controller, maxBytes) };
+      if (as === 'json') return { ok: true, body: await res.json() };
+      return { ok: true, body: await res.text() };
+    } catch (err) {
+      if (signal && signal.aborted) throw err;
+      if (timedOut) throw new Error(`等了 ${Math.round(ms / 1000)} 秒沒有回應，請檢查網路後再試`);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  async function readLimitedBytes(res, controller, maxBytes) {
+    const declared = Number(res.headers.get('content-length') || 0);
+    if (maxBytes && declared > maxBytes) {
+      controller.abort();
+      throw new Error(`檔案太大（${fmtBytes(declared)}）；單檔上限 ${fmtBytes(maxBytes)}`);
+    }
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (maxBytes && total > maxBytes) {
+            controller.abort();
+            throw new Error(`檔案太大；單檔上限 ${fmtBytes(maxBytes)}`);
+          }
+          chunks.push(value);
+        }
+      } finally {
+        try { reader.releaseLock(); } catch { /* empty */ }
+      }
+      const out = new Uint8Array(total);
+      let at = 0;
+      for (const chunk of chunks) { out.set(chunk, at); at += chunk.byteLength; }
+      return out;
+    }
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  async function fetchJson(url, signal) {
+    const res = await fetchTimed(url, { headers: { Accept: 'application/json' }, signal, as: 'json' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText} · ${url}`);
+    return res.body;
+  }
+
+  function repoFileUrls(owner, repo, ref, path) {
+    const p = path.split('/').map(encodeURIComponent).join('/');
+    const ownerPart = encodeURIComponent(owner);
+    const repoPart = encodeURIComponent(repo);
+    const refPart = encodeURIComponent(ref);
+    return [
+      `https://cdn.jsdelivr.net/gh/${ownerPart}/${repoPart}@${refPart}/${p}`,
+      `https://raw.githubusercontent.com/${ownerPart}/${repoPart}/${refPart}/${p}`,
+    ];
+  }
+
+  async function fetchRepoText(owner, repo, ref, path, signal) {
+    let firstError = null;
+    for (const url of repoFileUrls(owner, repo, ref, path)) {
+      try {
+        const res = await fetchTimed(url, { signal, as: 'text' });
+        if (res.ok) return res.body;
+        firstError = new Error(`HTTP ${res.status} ${res.statusText}`.trim());
+      } catch (err) {
+        if (signal.aborted) throw err;
+        firstError = err;
+      }
+    }
+    throw firstError instanceof Error ? firstError : new Error('網路錯誤');
+  }
+
+  async function resolveRef({ owner, repo, ref }, signal) {
+    if (ref) return ref;
+    try {
+      const info = await fetchJson(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+        signal,
+      );
+      if (typeof info.default_branch === 'string' && info.default_branch) return info.default_branch;
+      throw new Error('GitHub 沒有回傳預設分支');
+    } catch (err) {
+      if (signal.aborted) throw err;
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`無法取得 ${owner}/${repo} 的預設分支（${detail}）。請改用 owner/repo@分支 明確指定。`);
+    }
+  }
+
+  // ---------- 取得檔案清單 ----------
+  async function listRepo({ owner, repo, ref }, signal) {
+    let jsDelivrError = '';
+    try {
+      const data = await fetchJson(
+        `https://data.jsdelivr.com/v1/packages/gh/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}@${encodeURIComponent(ref)}?structure=flat`,
+        signal,
+      );
+      if (Array.isArray(data && data.files) && data.files.length) {
+        return data.files.map((f) => ({ name: String(f.name || '').replace(/^\/+/, ''), size: Number(f.size) || 0 }));
+      }
+      jsDelivrError = 'jsDelivr 沒有索引到檔案';
+    } catch (err) {
+      if (signal.aborted) throw err;
+      jsDelivrError = err instanceof Error ? err.message : String(err);
+    }
+    // jsDelivr 對部分倉庫（檔案太多、沒有 tag、剛更新）會回空清單；改問 GitHub 的 tree API。
+    try {
+      const data = await fetchJson(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+        signal,
+      );
+      if (data.truncated) {
+        throw new Error('檔案清單被截斷：倉庫太大，GitHub 只回傳部分檔案；這個工具需要完整清單，請改用較小的方案倉庫。');
+      }
+      const files = (data.tree || []).filter((entry) => entry.type === 'blob')
+        .map((entry) => ({ name: entry.path, size: entry.size || 0 }));
+      if (files.length) return files;
+      throw new Error('GitHub tree 沒有檔案');
+    } catch (err) {
+      if (signal.aborted) throw err;
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`取不到倉庫檔案清單（jsDelivr：${jsDelivrError}；GitHub：${detail}）。確認倉庫公開、分支正確；剛更新的分支可指定 @commit。`);
+    }
+  }
+
+  // ---------- recipe.yaml / Plum 配方 ----------
+  function recipeCandidates(listing) {
+    const names = listing.map((f) => f.name);
+    const set = new Set(names);
+    const roots = ['recipe.yaml', 'Recipe.yaml', 'recipe.yml', 'Recipe.yml'].filter((name) => set.has(name));
+    const nested = names
+      .filter((name) => /(^|\/)[^/]+\.recipe\.ya?ml$/i.test(name))
+      .sort((a, b) => {
+        const af = /(^|\/)full\.recipe\.ya?ml$/i.test(a) ? 0 : 1;
+        const bf = /(^|\/)full\.recipe\.ya?ml$/i.test(b) ? 0 : 1;
+        return af - bf || a.localeCompare(b);
+      });
+    return [...new Set([...roots, ...nested])].slice(0, 12);
+  }
+
+  async function fetchRecipePatterns(owner, repo, ref, listing, signal) {
+    let lastError = '';
+    for (const path of recipeCandidates(listing)) {
+      try {
+        const text = await fetchRepoText(owner, repo, ref, path, signal);
+        const patterns = parseRecipe(text);
+        if (patterns.length) return { patterns, path, error: '' };
+        lastError = `${path}：沒有 install_files`;
+      } catch (err) {
+        if (signal.aborted) throw err;
+        lastError = `${path}：${err instanceof Error ? err.message : String(err)}`;
+      }
+    }
+    return { patterns: [], path: '', error: lastError };
+  }
+
+  // ---------- 轉換 ----------
+  async function onConvert(options = {}) {
+    const seq = ++convertSeq;
+    lastOptions = options;
+    if (abortController) abortController.abort();
+    abortController = new AbortController();
+    const { signal } = abortController;
+
+    quietBoxes();
+    resultEl.hidden = true;
+    downloadBtn.disabled = true;
+    current = null; // 讓還在跑的舊打包立刻停下來
+    convertBtn.disabled = true;
+    pickConvertBtn.disabled = true;
+    pickActionEl.hidden = true;
+    beginProgress();
+
+    try {
+      const parsed = parseRepoInput($('repo').value);
+      activeRepo = `${parsed.owner}/${parsed.repo}`;
+      markPresets();
+      announce(`開始轉換 ${activeRepo}`);
+      setStatus('解析分支…');
+      const ref = await resolveRef(parsed, signal);
+      if (seq !== convertSeq) return;
+      setStatus(`讀取 ${parsed.owner}/${parsed.repo}@${ref} 的檔案清單…`);
+      const listing = await listRepo({ ...parsed, ref }, signal);
+      if (seq !== convertSeq) return;
+      setStatus('讀取配方…');
+      const recipe = await fetchRecipePatterns(parsed.owner, parsed.repo, ref, listing, signal);
+      if (seq !== convertSeq) return;
+      // 有的倉庫把可安裝的檔案放在子目錄（例如客家方案的 dist/）：
+      // 只取那個子目錄，並把路徑轉到 zip 根目錄（librime 只認根目錄的方案檔）。
+      const prefix = (presetFor(activeRepo) || {}).prefix || '';
+      const selection = selectFiles(
+        prefix
+          ? listing.filter((f) => f.name.startsWith(prefix)).map((f) => ({ name: f.name.slice(prefix.length), size: f.size }))
+          : listing,
+        recipe.patterns,
+      );
+      const { files, usedRecipe, excluded, totalBytes } = selection;
+      if (!files.length) throw new Error('找不到可打包的 Rime 檔案；這可能不是輸入方案倉庫。');
+      if (!files.some((f) => /\.schema\.yaml$/i.test(f.name))) {
+        throw new Error('打包清單裡沒有 .schema.yaml；這個倉庫沒有可直接匯入的 Rime 方案。');
+      }
+
+      current = {
+        owner: parsed.owner, repo: parsed.repo, ref,
+        files, recipePath: recipe.path, usedRecipe,
+        sourceBytes: totalBytes, prefix,
+        blob: null, packing: false,
+        controller: abortController,
+      };
+
+      filesEl.innerHTML = files.map((f) => `<div>${escapeHtml(f.name)}</div>`).join('');
+      metaEl.textContent = `${files.length} 個檔案 · 來源 ${fmtBytes(totalBytes)} · 打包中…`;
+      sourceEl.textContent = `${parsed.owner}/${parsed.repo}@${ref}${prefix ? `（只取 ${prefix} 目錄，路徑轉到 zip 根目錄）` : ''} · ${usedRecipe ? `依 ${recipe.path} 打包` : '沒有可用 recipe，只收資料檔'}`;
+      downloadHint.textContent = '打包完成後即可下載';
+
+      const notes = [];
+      if (excluded.unsafe.length) {
+        notes.push(`已略過 ${excluded.unsafe.length} 個路徑不合法的檔案（例如 ..、絕對路徑或反斜線；中文與空白照收）：${listNames(excluded.unsafe)}`);
+      }
+      if (notes.length) showWarn(notes.join('\n'));
+      if (!usedRecipe) {
+        showInfo(`這個倉庫沒有 recipe.yaml（Plum 的打包清單），所以這頁用一般規則挑檔：只收 schema、詞典等資料檔。很多方言方案都是這樣打包的，通常可以直接匯入；若匯入後有問題，請看下面的「卡住了」。${recipe.error ? `（細節：${recipe.error}）` : ''}`);
+      }
+
+      announce(`清單準備好，開始下載 ${files.length} 個檔案`);
+      convertBtn.disabled = false;
+      pickConvertBtn.disabled = false;
+      void packCurrent();
+    } catch (err) {
+      if (seq !== convertSeq) return;
+      if (!current) { activeRepo = ''; markPresets(); }
+      failConversion(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (seq === convertSeq) { convertBtn.disabled = false; pickConvertBtn.disabled = false; }
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // ---------- 下載與打包 ----------
+  async function fetchBytes(urls, signal) {
+    let firstError = null;
+    for (const url of urls) {
+      try {
+        const res = await fetchTimed(url, { signal, ms: 120000, as: 'bytes', maxBytes: LIMITS.maxFileBytes });
+        if (res.ok) return res.body;
+        firstError = new Error(`HTTP ${res.status} ${res.statusText}`.trim());
+      } catch (err) {
+        if (signal.aborted) throw err;
+        firstError = err;
+      }
+    }
+    throw firstError instanceof Error ? firstError : new Error('網路錯誤');
+  }
+
+  async function mapLimit(items, limit, fn) {
+    const out = new Array(items.length);
+    let next = 0;
+    const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i], i);
+      }
+    });
+    await Promise.all(workers);
+    return out;
+  }
+
+  // 抓齊檔案、量出 zip 的實際大小；下載時直接重用這個 blob，不重抓。
+  async function packCurrent() {
+    const job = current;
+    if (!job || job.blob || job.packing) return;
+    job.packing = true;
+    downloadBtn.disabled = true;
+    const { owner, repo, ref, files } = job;
+    const signal = job.controller.signal;
+    const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
+    const startedAt = performance.now();
+    let done = 0;
+    let doneBytes = 0;
+    const failed = [];
+    // 每完成一個檔案就更新：數字、進度條、檔名永遠是同一個瞬間的狀態。
+    const report = () => {
+      if (current !== job) return;
+      const now = performance.now();
+      setBar(done / files.length);
+      const parts = [`下載檔案… ${done}/${files.length}`];
+      if (totalBytes > 0) parts.push(`${fmtBytes(Math.min(doneBytes, totalBytes))} / ${fmtBytes(totalBytes)}`);
+      const elapsed = (now - startedAt) / 1000;
+      if (done < files.length && elapsed > 1 && doneBytes > 0 && totalBytes > doneBytes) {
+        const left = (totalBytes - doneBytes) / (doneBytes / elapsed);
+        if (Number.isFinite(left)) parts.push(fmtEta(left));
+      }
+      setStatus(parts.join(' · '));
+    };
+    try {
+      report();
+      const results = await mapLimit(files, 4, async (file) => {
+        try {
+          const data = await fetchBytes(repoFileUrls(owner, repo, ref, `${job.prefix || ''}${file.name}`), signal);
+          return { name: file.name, data };
+        } catch (err) {
+          if (signal.aborted) throw err;
+          failed.push(`${file.name}（${err instanceof Error ? err.message : String(err)}）`);
+          return null;
+        } finally {
+          done++;
+          if (current === job) {
+            doneBytes += file.size || 0;
+            progressFileEl.textContent = `✓ ${file.name}`;
+            report();
+          }
+        }
+      });
+      if (current !== job) return;
+      report();
+      const ok = results.filter(Boolean);
+      if (!ok.length) throw new Error('所有檔案都下載失敗');
+      if (failed.length) showWarn(`以下檔案下載失敗，已跳過：\n${failed.join('\n')}`);
+
+      let actualBytes = 0;
+      for (const item of ok) actualBytes += item.data.byteLength;
+      if (actualBytes > LIMITS.maxTotalBytes) {
+        throw new Error(`下載的檔案總量太大（${fmtBytes(actualBytes)}）；匯入上限 ${fmtBytes(LIMITS.maxTotalBytes)}。`);
+      }
+
+      setStatus('打包 zip…');
+      const entries = ok.map((item) => ({ name: item.name, data: item.data }));
+      const blob = await buildZip(entries);
+      if (current !== job) return;
+      job.blob = blob;
+      metaEl.textContent = `${ok.length} 個檔案 · zip ${fmtBytes(blob.size)}（來源 ${fmtBytes(actualBytes)}）`;
+      downloadHint.textContent = '轉換在本機完成。按「下載 zip」，把檔案存到你的電腦。';
+      downloadBtn.disabled = false;
+      setBar(1);
+      endProgress();
+      packSubEl.textContent = '打包完成。按「下載 zip」把檔案存到你的電腦；接著到下面「③ 匯入」照著做。';
+      lastRepo = `${owner}/${repo}`;
+      store.set('last', lastRepo);
+      markPresets();
+      announce('打包完成，zip 可以下載了');
+      resultEl.hidden = false;
+      resultEl.focus({ preventScroll: true });
+      resultEl.scrollIntoView({ block: 'nearest' });
+      updateSteps();
+    } catch (err) {
+      if (current !== job) return;
+      failConversion(err instanceof Error ? err.message : String(err));
+    } finally {
+      job.packing = false;
+      if (current === job) downloadBtn.disabled = !job.blob;
+    }
+  }
+
+  async function onDownload() {
+    if (!current) return;
+    if (!current.blob) { await packCurrent(); return; }
+    downloadBtn.disabled = true;
+    try {
+      const job = current;
+      const name = zipName(job);
+      const url = URL.createObjectURL(job.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      downloadHint.textContent = `已開始下載 ${name}（${fmtBytes(job.blob.size)}）。沒看到檔案的話，到瀏覽器的下載紀錄找，或再按一次「下載 zip」。`;
+      markDownloaded(job);
+    } finally {
+      downloadBtn.disabled = false;
+    }
+  }
+
+  convertBtn.addEventListener('click', () => onConvert());
+  pickConvertBtn.addEventListener('click', () => onConvert());
+  downloadBtn.addEventListener('click', onDownload);
+  $('repo').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) onConvert(); });
+  $('repo').addEventListener('input', () => {
+    if (!pickActionEl.hidden && !sameRepo($('repo').value.trim(), activeRepo)) pickActionEl.hidden = true;
+  });
+
+  // 頁內跳轉：目標是摺疊的 <details> 時先展開，瀏覽器才會把它捲到畫面頂端。
+  function revealTarget(hash) {
+    const target = hash && hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  addEventListener('hashchange', () => revealTarget(location.hash));
+
+  // ---------- 取消、重試 ----------
+  cancelBtn.addEventListener('click', () => {
+    convertSeq++;
+    if (abortController) abortController.abort();
+    abortController = null;
+    current = null;
+    convertBtn.disabled = false;
+    pickConvertBtn.disabled = false;
+    downloadBtn.disabled = true;
+    resultEl.hidden = true;
+    quietBoxes();
+    showPackIdle('已取消。重新選一個方案，或按「重試」從頭再抓一次。');
+    retryBtn.hidden = false;
+    announce('已取消');
+  });
+  retryBtn.addEventListener('click', () => onConvert(lastOptions));
+
+  // ---------- 匯入清單 ----------
+  // 步驟文案沿用原本的說明；勾選狀態存在 localStorage，換一個 zip 就重新開始。
+  const CHECK_STEPS = [
+    {
+      id: 'download',
+      title: '取得 zip',
+      sub: '先在「選一個方案」選好方案，再按「開始轉換」；打包完成後，按「下載 zip」把檔案存到電腦。檔名會像 <code>rime-ice-rime.zip</code>；不要解壓縮。',
+    },
+    {
+      id: 'open',
+      title: '開「輸入方案」頁',
+      sub: '在瀏覽器工具列按流雲圖示 → 按 popup 最下面的「＋ 新增輸入方案」，它會在新分頁打開「輸入方案」頁。（或按「更多設定 →」，在左邊選「輸入方案」。）',
+    },
+    {
+      id: 'import',
+      title: '開「自訂方案」，選 zip，按「確定」',
+      sub: '在「輸入方案」頁按右上角的「自訂／匯入 .cin」（zip 和 .cin 都從這裡匯入）→「自訂方案」對話框 →「匯入方案包（.zip）」按「選擇 .zip 檔」→ 選剛才的 zip → 確認框會列出「N 個檔案，方案 …」的 id（台山話是 gene、gene_numeric；兩廣粵拼是 loengfan；霧凇拼音是 rime_ice 等，未必是中文名）→ 按「確定」。等約 10–60 秒部署（霧凇拼音、福建話這類大方案會久一點）。',
+    },
+    {
+      id: 'switch',
+      title: '按「切換」，開始打字',
+      sub: '部署完成後，畫面下方會彈出「已安裝「…」並加入快速選單；按「切換」選用」的通知，按通知上的「切換」。也可以回「輸入方案」頁，在該方案那一列按「切換」（或最上面的「目前方案」選單）。然後到任何網頁的輸入框，用這個方案的拼法打字：霧凇拼音打 <code>ni hao</code> 選「你好」，兩廣粵拼打 <code>cou2si6</code> 出「蒜」，台山話打 <code>ni</code> 選「你」。工具列圖示可切換方案；<kbd>Ctrl</kbd>+<kbd>`</kbd> 開快速選單；<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> 是總開關（Mac 也是按 Control）。',
+    },
+  ];
+  const blankChecklist = () => ({ repo: '', zip: '', size: 0, checked: {}, nudged: false });
+  const savedChecklist = store.get('checklist', null);
+  let ck = savedChecklist && typeof savedChecklist === 'object' && savedChecklist.checked && typeof savedChecklist.checked === 'object'
+    ? { ...blankChecklist(), ...savedChecklist }
+    : blankChecklist();
+  let ckAllDone = false;
+
+  function checkSteps() {
+    const preset = presetFor(ck.repo);
+    const dep = preset && preset.dep && !preset.dep.builtin ? preset.dep : null;
+    const depSteps = dep ? [{
+      id: 'dep',
+      title: `先裝「${dep.name}」，再匯入 zip`,
+      sub: `「${dep.name}」是這個方案要用到的另一個方案。在瀏覽器工具列按流雲圖示 →「＋ 新增輸入方案」→ 在「輸入方案」頁「可下載」清單的搜尋框打「${dep.name}」→ 在「${dep.name}」那一列按「安裝」，等它變成「已安裝」→ 回來本頁勾選，再匯入 zip（不用按「切換」）。`,
+      link: { href: dep.url, text: `看「${dep.name}」的 GitHub 頁面` },
+    }] : [];
+    return [...depSteps, ...CHECK_STEPS];
+  }
+
+  function renderChecklist() {
+    const steps = checkSteps();
+    const active = document.activeElement;
+    const focused = active instanceof HTMLInputElement && checklistEl.contains(active) ? active.dataset.step : '';
+    const doneCount = steps.filter((step) => ck.checked[step.id]).length;
+    ckAllDone = doneCount === steps.length;
+    checklistEl.innerHTML = steps.map((step) => {
+      const checked = Boolean(ck.checked[step.id]);
+      const sub = step.id === 'download' && ck.zip
+        ? `已下載 <code>${escapeHtml(String(ck.zip))}</code>（${fmtBytes(Number(ck.size) || 0)}）。沒看到檔案的話，到瀏覽器的下載紀錄找${current && current.blob ? '，或按上面的「下載 zip」' : ''}。`
+        : step.sub;
+      return `<li class="${checked ? 'is-done' : ''}">
+        <label><input type="checkbox" data-step="${step.id}" aria-label="${escapeHtml(step.title)}" aria-describedby="ck-sub-${step.id}"${checked ? ' checked' : ''} /><span><b>${step.title}</b><span class="ck-sub" id="ck-sub-${step.id}">${sub}</span></span></label>
+        ${step.link ? `<p class="ck-link"><a href="${step.link.href}" target="_blank" rel="noreferrer">${step.link.text}</a></p>` : ''}
+      </li>`;
+    }).join('');
+    ckCountEl.textContent = `已完成 ${doneCount}/${steps.length} 步`;
+    const preset = presetFor(ck.repo);
+    const builtinDep = preset && preset.dep && preset.dep.builtin ? preset.dep : null;
+    ckNoteEl.hidden = !builtinDep;
+    ckNoteEl.textContent = builtinDep ? `「${builtinDep.name}」流雲已經內建，不用另外安裝，也不用切換；直接照下面的步驟做即可。` : '';
+    ckDoneEl.hidden = !ckAllDone;
+    ckResetBtn.hidden = doneCount === 0;
+    if (ckAllDone) nudgeEl.hidden = true;
+    if (focused) checklistEl.querySelector(`input[data-step="${focused}"]`)?.focus();
+    updateSteps();
+  }
+
+  // 新的 zip 下載後：勾起「取得 zip」；換了方案就把其餘的勾勾清掉。
+  function markDownloaded(job) {
+    const name = zipName(job);
+    const repo = `${job.owner}/${job.repo}`;
+    if (ck.zip !== name || !sameRepo(ck.repo, repo)) ck = { ...blankChecklist(), repo, zip: name, size: job.blob.size };
+    ck.checked.download = true;
+    store.set('checklist', ck);
+    renderChecklist();
+  }
+
+  checklistEl.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.dataset.step) return;
+    if (input.checked) ck.checked[input.dataset.step] = true;
+    else delete ck.checked[input.dataset.step];
+    store.set('checklist', ck);
+    renderChecklist();
+  });
+
+  ckResetBtn.addEventListener('click', () => {
+    if (!window.confirm('清除這台電腦上記下的勾選進度？')) return;
+    ck.checked = {};
+    ck.nudged = false;
+    store.set('checklist', ck);
+    nudgeEl.hidden = true;
+    renderChecklist();
+  });
+
+  // 離開頁面去匯入、回來時問一句結果。
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    nudgeEl.hidden = !(ck.zip && !ckAllDone && !ck.nudged);
+  });
+  $('nudge-ok').addEventListener('click', () => {
+    checkSteps().forEach((step) => { ck.checked[step.id] = true; });
+    store.set('checklist', ck);
+    renderChecklist();
+  });
+  $('nudge-stuck').addEventListener('click', () => {
+    ck.nudged = true;
+    store.set('checklist', ck);
+    nudgeEl.hidden = true;
+    revealTarget('#trouble');
+    document.getElementById('trouble').scrollIntoView({ block: 'start' });
+  });
+  $('nudge-later').addEventListener('click', () => {
+    ck.nudged = true;
+    store.set('checklist', ck);
+    nudgeEl.hidden = true;
+  });
+
+  // ---------- 步驟列 ----------
+  const stepLinks = [...stepsEl.querySelectorAll('ol a')];
+  const stepTargets = stepLinks.map((link) => document.getElementById(link.getAttribute('href').slice(1)));
+  let stepRaf = 0;
+  function measureSteps() {
+    document.documentElement.style.setProperty('--steps-h', `${stepsEl.offsetHeight}px`);
+  }
+  function updateSteps() {
+    stepRaf = 0;
+    const line = stepsEl.getBoundingClientRect().bottom + 40;
+    let active = 0;
+    stepTargets.forEach((target, index) => {
+      if (!target.hidden && target.getBoundingClientRect().top <= line) active = index;
+    });
+    const packed = Boolean(current && current.blob) || (Boolean(ck.zip) && sameRepo(ck.repo, activeRepo));
+    const done = [Boolean(activeRepo), packed, ckAllDone, false];
+    stepLinks.forEach((link, index) => {
+      link.classList.toggle('is-done', done[index]);
+      link.querySelector('.step-n').textContent = done[index] ? '✓' : String(index + 1);
+      if (index === active) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  const queueStepUpdate = () => { if (!stepRaf) stepRaf = requestAnimationFrame(updateSteps); };
+  addEventListener('scroll', queueStepUpdate, { passive: true });
+  addEventListener('resize', () => { measureSteps(); updateSteps(); });
+  stepLinks.forEach((link) => link.addEventListener('click', () => {
+    const id = link.getAttribute('href').slice(1);
+    if (id === 'pack' && packEl.hidden) {
+      showPackIdle('還沒開始。先在上面選一個方案（或貼上 GitHub 倉庫），這裡就會顯示下載與打包的進度。');
+    }
+    revealTarget(`#${id}`);
+    queueStepUpdate();
+  }));
+
+  // ---------- 手機提示 ----------
+  const isMobile = (navigator.userAgentData && navigator.userAgentData.mobile === true)
+    || /Android|iPhone|iPad|iPod|Mobile|IEMobile/i.test(navigator.userAgent)
+    || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+  if (isMobile) $('mobile-tip').hidden = false;
+  $('copy-link').addEventListener('click', async () => {
+    const url = location.href.split('#')[0];
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = url;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      area.remove();
+    }
+    $('copy-feedback').textContent = ok ? '已複製，貼到電腦的瀏覽器開啟。' : '複製失敗，請手動複製網址列的網址。';
+  });
+
+  // ---------- 初始化 ----------
+  // 重新整理後，把上一次的方案與下載狀態接回來（zip 本身不會留著，要重新打包）。
+  if (!activeRepo) activeRepo = ck.repo || lastRepo || '';
+  renderFilters();
+  renderPresets();
+  renderChecklist();
+  measureSteps();
+  updateSteps();
+  if (ck.zip && !current) {
+    showPackIdle(`上一次的 zip（${ck.zip}）已下載到你的下載資料夾，重新整理後這裡不會保留。要重新下載，按上面的方案卡，再按「開始轉換」即可。`);
+  }
+  revealTarget(location.hash);
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', () => revealTarget(link.getAttribute('href')));
+  });
+
+  // 方便手機／URL 預填：?repo=owner/repo
+  const q = new URLSearchParams(location.search).get('repo');
+  if (q) { $('repo').value = q; $('repo-fold').open = true; onConvert(); }
+})();
+</script>
+</body>
+</html>

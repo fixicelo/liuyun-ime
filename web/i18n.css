@@ -1,0 +1,35 @@
+/* 流雲官網共用：語言選單。 */
+
+.lang-picker { position: relative; z-index: 60; }
+.lang-picker > summary { list-style: none; cursor: pointer; }
+.lang-picker > summary::-webkit-details-marker { display: none; }
+.lang-picker > summary::marker { content: ""; }
+.lang-picker[open] .theme-btn { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.lang-panel { min-width: 150px; }
+.lang-panel button[lang="zh-Hant"],
+.lang-panel button[lang="zh-Hans"] { letter-spacing: .04em; }
+
+/* On the home page the header picker gives way to the one in the mobile menu. */
+@media (max-width: 460px) {
+  body#top .lang-picker { display: none; }
+}
+
+.mobile-lang {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 14px;
+}
+.mobile-lang button {
+  padding: 6px 11px; border: 1px solid var(--rule); border-radius: 999px;
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  font: inherit; font-size: 13px; line-height: 1.5; letter-spacing: .02em;
+}
+.mobile-lang button:hover { border-color: var(--accent); color: var(--accent); }
+.mobile-lang button[aria-pressed="true"] {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+}
+
+/* English is set in a serif with different word shapes than Chinese; keep the
+   big statement from becoming too tight or too wide. */
+html[lang="en"] .statement-text { font-size: clamp(1.8rem, 5.4vw, 4.4rem); line-height: 1.22; letter-spacing: -.01em; }
+html[lang="en"] .hero-title-say { letter-spacing: -.01em; }
+html[lang="en"] .hero-title-say em { letter-spacing: -.01em; }

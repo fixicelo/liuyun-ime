@@ -1,0 +1,11 @@
+# Big5 encoded sample
+%ename Big5Sample
+%cname §Ö½X
+%encoding Big5
+%keyname begin
+a ¤H
+%keyname end
+%chardef begin
+a ¤H
+b ¤B
+%chardef end

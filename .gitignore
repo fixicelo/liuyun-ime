@@ -1,0 +1,19 @@
+node_modules/
+.wxt/
+.output/
+public/engine/
+.pnpm-store/
+*.zip
+.DS_Store
+
+# 本機審查／截圖工作區（會長到上百 MB，不進版控）
+.review/
+.impeccable/
+
+# 本機 release 產物與 checksum
+dist/
+SHA256SUMS
+
+# 發佈與上架資料只留在本機
+/docs/
+/store/

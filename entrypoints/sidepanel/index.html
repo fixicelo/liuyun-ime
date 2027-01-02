@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>輸入輔助 — 流雲</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="app" class="app" aria-busy="true">
+      <header class="head">
+        <div class="head-top">
+          <div class="title-wrap">
+            <h1 class="title" id="title">輸入輔助</h1>
+            <p class="subtitle" id="subtitle">正在連線…</p>
+          </div>
+          <button type="button" class="refresh" id="refresh" title="重新整理" aria-label="重新整理">
+            <span aria-hidden="true">⟳</span>
+          </button>
+        </div>
+        <div class="schema-row">
+          <label class="schema-label" for="schema" id="schema-label">方案</label>
+          <select class="schema-select" id="schema" aria-label="輸入方案"></select>
+          <span class="conn" id="conn" role="status" aria-live="polite"></span>
+        </div>
+        <div class="mode-row">
+          <span class="mode-label" id="mode-label">模式</span>
+          <div class="mode-switch" role="group" aria-label="中／英模式">
+            <button type="button" id="mode-zh" aria-pressed="true">中文</button>
+            <button type="button" id="mode-en" aria-pressed="false">英文</button>
+          </div>
+          <button type="button" class="width-toggle" id="width-toggle" aria-pressed="false" title="切換半形／全形">半</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="輸入輔助">
+          <button type="button" class="tab" id="tab-keyboard" role="tab" data-tab="keyboard" aria-selected="true">
+            鍵盤
+          </button>
+          <button type="button" class="tab" id="tab-numbers" role="tab" data-tab="numbers" aria-selected="false">
+            數字
+          </button>
+          <button type="button" class="tab" id="tab-symbols" role="tab" data-tab="symbols" aria-selected="false">
+            符號
+          </button>
+          <button type="button" class="tab" id="tab-emoji" role="tab" data-tab="emoji" aria-selected="false">
+            表情
+          </button>
+          <button type="button" class="tab" id="tab-lookup" role="tab" data-tab="lookup" aria-selected="false">
+            查碼
+          </button>
+        </div>
+      </header>
+
+      <p class="note" id="note" role="status"></p>
+
+      <section class="panel" id="panel-keyboard" data-panel="keyboard" aria-label="虛擬鍵盤">
+        <p class="caption" id="caption"></p>
+        <div class="keyboard" id="keyboard"></div>
+      </section>
+
+      <section class="panel" id="panel-numbers" data-panel="numbers" aria-label="數字鍵盤" hidden>
+        <p class="caption" id="numpad-caption"></p>
+        <div class="keyboard numpad" id="numpad"></div>
+      </section>
+
+      <section class="panel" id="panel-symbols" data-panel="symbols" aria-label="符號" hidden>
+        <div class="symbols-head">
+          <div class="search-wrap">
+            <input
+              type="search"
+              class="search"
+              id="search"
+              placeholder="搜尋符號或分類…"
+              aria-label="搜尋符號或分類"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="clear" id="clear" aria-label="清除搜尋" hidden>×</button>
+          </div>
+        </div>
+        <div class="cat-tabs" id="categories" role="tablist" aria-label="符號分類"></div>
+        <p class="symbols-status" id="symbols-status" role="status"></p>
+        <div class="symbols-list" id="symbols"></div>
+      </section>
+
+      <section class="panel panel-emoji" id="panel-emoji" data-panel="emoji" aria-label="表情" hidden>
+        <p class="emoji-status" id="emoji-status" role="status"></p>
+        <div class="emoji-toolbar">
+          <span class="emoji-skin-label" id="emoji-skin-label">膚色</span>
+          <div class="emoji-skins" id="emoji-skins" role="group" aria-label="膚色"></div>
+          <span class="emoji-count" id="emoji-count"></span>
+        </div>
+        <div class="emoji-favorites" id="emoji-favorites" hidden>
+          <span class="emoji-favorites-label">常用</span>
+          <div class="emoji-favorites-list" id="emoji-favorites-list"></div>
+        </div>
+        <div class="emoji-host" id="emoji-host"></div>
+      </section>
+
+      <section class="panel panel-lookup" id="panel-lookup" data-panel="lookup" aria-label="查碼" hidden>
+        <div class="lookup-head">
+          <div class="search-wrap">
+            <input
+              type="search"
+              class="search lookup-input"
+              id="lookup-query"
+              placeholder="輸入漢字或詞，查各方案的碼…"
+              aria-label="查碼查詢"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="clear" id="lookup-clear" aria-label="清除查詢" hidden>×</button>
+          </div>
+        </div>
+        <p class="lookup-status" id="lookup-status" role="status" aria-live="polite"></p>
+        <div class="lookup-results" id="lookup-results"></div>
+      </section>
+
+      <p class="live" id="live" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>流雲輸入法 — 在瀏覽器用 Rime，不用改系統設定</title>
+<meta name="description" content="流雲輸入法把中州韻（Rime）帶進 Chrome、Edge 與 Firefox，讓你直接在網頁輸入框打中文。內建朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼等常用方案，方案庫另收多種輸入方案，也可安裝自訂 Rime 方案。免費、開源。" />
+<meta name="theme-color" content="#f3f7fb" />
+<meta name="color-scheme" content="light dark" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="流雲輸入法 — 在瀏覽器用 Rime，不用改系統設定" />
+<meta property="og:description" content="流雲輸入法把中州韻（Rime）帶進 Chrome、Edge 與 Firefox，讓你直接在網頁輸入框打中文。內建朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼等常用方案，方案庫另收多種輸入方案，也可安裝自訂 Rime 方案。" />
+<meta property="og:image" content="https://fixicelo.github.io/liuyun-ime/assets/og-typing.png" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="800" />
+<meta property="og:image:alt" content="流雲輸入法——在瀏覽器裡用 Rime 打中文。" />
+<meta property="og:url" content="https://fixicelo.github.io/liuyun-ime/" />
+<link rel="canonical" href="https://fixicelo.github.io/liuyun-ime/" />
+<link rel="icon" href="assets/icon-128.png" type="image/png" />
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="home.css" />
+<link rel="stylesheet" href="i18n.css" />
+<script>
+  // 在第一次繪製之前套用儲存的主題，避免明暗閃一下。
+  (function () {
+    try {
+      var saved = localStorage.getItem('liuyun-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (error) {}
+    var choice = document.documentElement.getAttribute('data-theme');
+    var dark = choice === 'dark' || (!choice && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0d1724' : '#f3f7fb');
+  })();
+</script>
+<script>
+  // Only hide content when we can actually reveal it again.
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js');
+  }
+</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">跳至主要內容</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="wind" viewBox="0 0 1440 640">
+    <g fill="none" stroke-width="1.1" stroke-linecap="round">
+      <path d="M-60 412 C 170 320 350 330 536 392 C 712 450 862 520 1044 472 C 1200 432 1290 352 1500 366" stroke="var(--accent)" opacity=".55" />
+      <path d="M-60 434 C 170 342 350 352 536 414 C 712 472 862 542 1044 494 C 1200 454 1290 374 1500 388" stroke="currentColor" opacity=".85" />
+      <path d="M-60 456 C 170 364 350 374 536 436 C 712 494 862 564 1044 516 C 1200 476 1290 396 1500 410" stroke="currentColor" opacity=".65" />
+      <path d="M-60 478 C 170 386 350 396 536 458 C 712 516 862 586 1044 538 C 1200 498 1290 418 1500 432" stroke="currentColor" opacity=".45" />
+      <path d="M-60 500 C 170 408 350 418 536 480 C 712 538 862 608 1044 560 C 1200 520 1290 440 1500 454" stroke="currentColor" opacity=".25" />
+    </g>
+  </symbol>
+</svg>
+
+<header class="site-head" id="site-head">
+  <div class="wrap"><div class="head-inner">
+    <a class="brand" href="#top" aria-label="流雲輸入法，回到頁首">
+      <img src="assets/icon-128.png" width="30" height="30" alt="" />
+      <span class="brand-name">流雲輸入法</span>
+    </a>
+    <nav class="desktop-nav" aria-label="主要選單">
+      <ul class="nav-list">
+        <li><a href="#why">為什麼</a></li>
+        <li><a href="#features">功能</a></li>
+        <li><a href="#schemes">輸入方式</a></li>
+        <li><a href="#start">安裝</a></li>
+        <li><a href="#faq">常見問題</a></li>
+        <li><a href="converter.html">轉換工具</a></li>
+      </ul>
+    </nav>
+    <div class="head-actions">
+      <details class="theme-picker" id="theme-picker">
+        <summary class="theme-btn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor"/></svg>
+          <span class="sr-only">色彩主題</span>
+        </summary>
+        <div class="theme-panel" role="group" aria-label="色彩主題">
+          <p class="theme-head">外觀</p>
+          <button type="button" data-theme-value="system">跟隨系統</button>
+          <button type="button" data-theme-value="light">淺色</button>
+          <button type="button" data-theme-value="dark">深色</button>
+        </div>
+      </details>
+      <a class="btn btn-primary btn-small" href="#start">安裝流雲</a>
+      <button class="menu-btn" type="button" id="menu-btn" aria-haspopup="dialog" aria-controls="mobile-menu">
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+        <span class="sr-only">開啟選單</span>
+      </button>
+    </div>
+  </div></div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-drift" aria-hidden="true">
+      <svg class="wind drift-ink" viewBox="0 0 1440 640" focusable="false"><use href="#wind" /></svg>
+    </div>
+    <div class="wrap">
+      <div class="hero-top">
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-title-mark">流雲</span>
+          <span class="hero-title-say"><span class="hero-title-dash">——</span> 瀏覽器的中州韻（Rime），<br /><em>把輸入法帶進瀏覽器。</em></span>
+        </h1>
+        <p class="hero-lead">在 Chrome、Edge 與 Firefox 的網頁輸入框打中文。內建朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼等常用方案，方案庫還有多種輸入方式，也支援自訂的 Rime、Plum 或 GitHub 方案。</p>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#start">安裝流雲 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="link-arrow" href="#schemes">所有輸入方案 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="hero-mat">
+          <img class="hero-wide" src="assets/typing-wide.png" width="930" height="240" alt="在網頁搜尋框打 nihao，流雲的候選窗顯示「你好」等候選字。" fetchpriority="high" />
+          <img class="hero-mobile" src="assets/typing-mobile.png" width="415" height="232" alt="在網頁搜尋框打 nihao，流雲的候選窗顯示「你好」等候選字。" />
+        </div>
+        <figcaption><span class="cap-tag">實機畫面</span><span>在搜尋框打 <code>nihao</code>，候選窗就在游標旁。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section uses" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-no">01</span>為什麼</p>
+          <h2 id="why-title">有些電腦，<br />不是你想改就能改。</h2>
+        </div>
+        <p>想試 Rime？這三種情況，流雲都幫得上。</p>
+      </header>
+
+      <div class="uses-grid">
+        <article class="use reveal">
+          <p class="use-tag">想試 Rime</p>
+          <h3>不用先搞懂設定。</h3>
+          <p>不用安裝系統輸入法，也不用改鍵盤設定。不合用，移除擴充就好。</p>
+        </article>
+        <article class="use reveal">
+          <p class="use-tag">電腦不讓你裝</p>
+          <h3>沒有權限，<br />也可以打中文。</h3>
+          <p>不用管理員權限，公司或學校的電腦都用得。</p>
+        </article>
+        <article class="use reveal">
+          <p class="use-tag">不是你的電腦</p>
+          <h3>電腦是借來的，<br />也有你的打法。</h3>
+          <p>只有英文鍵盤，又不好意思叫人安裝？用完移除就好。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-no">02</span>功能</p>
+          <h2 id="features-title">打字順手，<br />才叫好用。</h2>
+        </div>
+        <p>用你原本的打法回覆、搜尋、寫文件，不用切換視窗。</p>
+      </header>
+
+      <div class="feature-lead reveal">
+        <figure class="shot">
+          <div class="shot-mat">
+            <img src="assets/scheme-library.png" width="1280" height="800" loading="lazy" decoding="async" alt="流雲的設定畫面：已安裝的朙月拼音，以及可以自行安裝的其他輸入方式。" />
+          </div>
+          <figcaption><span>流雲 1.0.0 · 設定 → 輸入方案</span><span>已安裝與可下載的輸入法。</span></figcaption>
+        </figure>
+        <div class="feature-copy">
+          <h3>你熟悉的打法，<br />都在同一個選單。</h3>
+          <p>注音、拼音、倉頡、速成、粵語、古音等，都在同一個選單。朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼已內建，其他按需要加。</p>
+          <a class="link-arrow" href="#schemes">所有輸入方案 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+
+      <div class="feature-ledger">
+        <article class="feature reveal">
+          <h3>候選窗，就在游標旁邊</h3>
+          <p>候選字貼着輸入框出現，可選橫向或直向排列。按 <kbd>Shift</kbd> 切換中英文；繁簡、標點、字寬都在選單。</p>
+        </article>
+        <article class="feature reveal">
+          <h3>不同網站，不同打法</h3>
+          <p>可為每個網站選不同輸入方式，也可以暫停流雲。</p>
+        </article>
+        <article class="feature reveal">
+          <h3>查碼、符號、表情，都在側邊欄</h3>
+          <p>側邊欄有虛擬鍵盤、符號表與表情，也可以看每個字的打法。</p>
+        </article>
+        <article class="feature reveal">
+          <h3>有自己用開的輸入法？</h3>
+          <p>支援自訂 Rime 方案；其他輸入法可用<a href="converter.html">轉換工具</a>整理匯入。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section schemes" id="schemes" aria-labelledby="schemes-title">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-no">03</span>輸入方式</p>
+          <h2 id="schemes-title">多種輸入方案，<br />任你選。</h2>
+        </div>
+        <p>注音、拼音、倉頡、速成、粵語、古音……分五大類。朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼已內建，其他按一下就能安裝啟用。</p>
+      </header>
+
+      <div class="scheme-grid">
+        <div class="scheme-group">
+          <h3><span class="scheme-no">01</span>拼音・注音</h3>
+          <ul class="scheme-list">
+            <li>朙月拼音</li><li>朙月拼音·語句流</li><li>全拼</li><li>地球拼音</li><li>袖珍簡化字拼音</li><li>自然碼雙拼</li><li>智能ABC雙拼</li><li>小鶴雙拼</li><li>MSPY雙拼</li><li>拼音加加雙拼</li><li>注音</li><li>注音·快打模式</li>
+          </ul>
+        </div>
+        <div class="scheme-group">
+          <h3><span class="scheme-no">02</span>字形輸入</h3>
+          <ul class="scheme-list">
+            <li>倉頡五代</li><li>倉頡五代·快打模式</li><li>速成</li><li>快速倉頡</li><li>行列30</li><li>五筆86</li><li>五筆·拼音</li><li>五筆·簡入繁出</li><li>五筆畫</li>
+          </ul>
+        </div>
+        <div class="scheme-group">
+          <h3><span class="scheme-no">03</span>方言</h3>
+          <ul class="scheme-list">
+            <li>粵語拼音</li><li>粵語拼音（IPA版）</li><li>上海吳語</li><li>上海新派</li><li>蘇州吳語</li>
+          </ul>
+        </div>
+        <div class="scheme-group">
+          <h3><span class="scheme-no">04</span>速記・並擊</h3>
+          <ul class="scheme-list">
+            <li>宮保拼音</li><li>宮保拼音·八指禪</li><li>宮保拼音·九指禪</li><li>宮保拼音·十指禪</li><li>打字速記法</li>
+          </ul>
+        </div>
+        <div class="scheme-group">
+          <h3><span class="scheme-no">05</span>古音與音標</h3>
+          <ul class="scheme-list">
+            <li>中古全拼</li><li>中古三拼</li><li>X-SAMPA</li><li>雲龍國際音標</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="scheme-import">
+        <div>
+          <p class="scheme-import-kicker">匯入其他輸入法</p>
+          <h3>沒看到想用的方案？</h3>
+          <p>台語、客家話、自訂 Rime 方案，都可以用轉換工具整理好再匯入流雲。</p>
+        </div>
+        <a class="btn btn-primary" href="converter.html">打開轉換工具 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-no">04</span>安裝</p>
+          <h2 id="start-title">三步，開始打中文。</h2>
+        </div>
+        <p>安裝好就能打，預設朙月拼音；不用註冊。</p>
+      </header>
+
+      <ol class="steps-list">
+        <li>
+          <h3>安裝流雲</h3>
+          <p>商店版正準備送審，尚未開放安裝；上架後可在 Chrome、Edge 或 Firefox 的擴充商店搜尋「流雲輸入法」安裝，現在則可先從 GitHub Releases 下載 v1.0.0。</p>
+        </li>
+        <li>
+          <h3>打開網頁就能打</h3>
+          <p>先把系統輸入法切到英文；在網頁輸入框試打 <code>nihao</code> 再按空白鍵，見到「你好」就成功。</p>
+        </li>
+        <li>
+          <h3>換成你熟悉的輸入方式</h3>
+          <p>按工具列圖示切換方案、繁簡、標點和字寬；常用方案已內建，其他方案按一下即可加。</p>
+        </li>
+      </ol>
+      <div class="store-links">
+        <!-- 商店通過審核後，把三家搜尋連結換成各商店的正式頁面 -->
+        <a class="store-link" href="https://github.com/fixicelo/liuyun-ime/releases/tag/v1.0.0" rel="noreferrer">從 GitHub 下載 v1.0.0</a>
+        <a class="store-link" href="https://chromewebstore.google.com/search/%E6%B5%81%E9%9B%B2%E8%BC%B8%E5%85%A5%E6%B3%95" rel="noreferrer">到 Chrome 商店搜尋（即將上架）</a>
+        <a class="store-link" href="https://microsoftedge.microsoft.com/addons/search/%E6%B5%81%E9%9B%B2%E8%BC%B8%E5%85%A5%E6%B3%95" rel="noreferrer">到 Edge 商店搜尋（即將上架）</a>
+        <a class="store-link" href="https://addons.mozilla.org/zh-TW/firefox/search/?q=%E6%B5%81%E9%9B%B2%E8%BC%B8%E5%85%A5%E6%B3%95" rel="noreferrer">到 Firefox 商店搜尋（即將上架）</a>
+      </div>
+      <p class="start-note">流雲不會改動你電腦的輸入法或鍵盤設定；移除後即回復原狀。</p>
+      <p class="start-note">流雲支援桌面版 Chrome、Edge 與 Firefox；手機瀏覽器暫時未能安裝。</p>
+
+      <figure class="shot start-shot">
+        <div class="shot-mat">
+          <img src="assets/welcome.png" width="1280" height="800" loading="lazy" decoding="async" alt="流雲安裝後的歡迎畫面寫着「朙月拼音已啟用，可以直接在任何網頁打字」。" />
+        </div>
+        <figcaption><span>第一次開啟：朙月拼音已啟用。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-layout">
+      <header class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-no">05</span>常見問題</p>
+          <h2 id="faq-title">還有問題？</h2>
+        </div>
+        <p>找不到答案？<a href="https://github.com/fixicelo/liuyun-ime/issues" rel="noreferrer">在 GitHub 告訴我們</a>。</p>
+      </header>
+
+      <div class="faq-list">
+        <details>
+          <summary>流雲跟 Rime 有什麼關係？</summary>
+          <div class="faq-answer"><p>流雲以開源的 Rime 輸入法框架為基礎，並非 Rime 官方出品。</p></div>
+        </details>
+        <details>
+          <summary>要學新的打法嗎？</summary>
+          <div class="faq-answer"><p>不用。注音、倉頡、速成、五筆、粵拼、行列等輸入方式，都可以照你原本的習慣打。朙月、地球、注音、速成、倉頡、五筆、簡體拼音與雙拼已內建，其他方案可隨時在設定裡加裝，也可自行安裝 Plum／GitHub 方案或匯入 .cin 碼表。</p></div>
+        </details>
+        <details>
+          <summary>我的打字內容會被上傳嗎？</summary>
+          <div class="faq-answer"><p>不會。打出的字、候選字和自學詞庫都留在這部電腦，沒有帳戶、分析或追蹤。只有你主動安裝或更新輸入方式、開啟設定同步，或填寫移除問卷時，才會用到網路。<a href="https://github.com/fixicelo/liuyun-ime/blob/main/PRIVACY.md" rel="noreferrer">看私隱政策</a>。</p></div>
+        </details>
+        <details>
+          <summary>要收費嗎？</summary>
+          <div class="faq-answer"><p>免費。流雲是開源專案（AGPL-3.0-or-later）；個別輸入方式有不同授權，安裝時會列明。</p></div>
+        </details>
+        <details>
+          <summary>支援哪些瀏覽器？</summary>
+          <div class="faq-answer"><p>Chrome、Edge 與 Firefox。手機瀏覽器暫時未能安裝。</p></div>
+        </details>
+        <details>
+          <summary>流雲會改動我電腦的輸入法嗎？</summary>
+          <div class="faq-answer"><p>不會。它只是瀏覽器擴充，不會改動系統輸入法或鍵盤設定；移除後就回復原狀。</p></div>
+        </details>
+        <details>
+          <summary>公司或學校的電腦可以用嗎？</summary>
+          <div class="faq-answer"><p>只要瀏覽器可以安裝擴充就可以用，不用管理員權限；但公司或學校可能限制安裝或某些網站。</p></div>
+        </details>
+        <details>
+          <summary>打不出字怎麼辦？</summary>
+          <div class="faq-answer"><p>先把電腦原本的輸入法切到英文（Mac：ABC）。也可到設定「診斷」看原因；網址欄、PDF 與部分受保護輸入框不能打字。</p></div>
+        </details>
+        <details>
+          <summary>我自己的輸入法可以用嗎？</summary>
+          <div class="faq-answer"><p>支援部分自訂 Rime 方案。其他輸入法可用<a href="converter.html">轉換工具</a>整理匯入。</p></div>
+        </details>
+        <details>
+          <summary>商店還沒上架，現在要怎麼安裝？</summary>
+          <div class="faq-answer"><p>Chrome、Edge 與 Firefox 的商店版正準備送審，通過後才會開放；目前可先從 GitHub Releases 下載 v1.0.0。</p></div>
+        </details>
+        <details>
+          <summary>目前有哪些限制？</summary>
+          <div class="faq-answer"><p>瀏覽器網址列、內建頁面、PDF 不能用；所有分頁共用同一套輸入設定。</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" aria-labelledby="statement-title">
+    <div class="statement-drift" aria-hidden="true">
+      <svg class="wind drift-ink" viewBox="0 0 1440 640" focusable="false"><use href="#wind" /></svg>
+    </div>
+    <div class="wrap statement-inner">
+      <h2 class="statement-kicker" id="statement-title">私隱承諾</h2>
+      <p class="statement-text" data-words aria-label="你打的每一個字，都只留在你的電腦。">
+        <span class="statement-line" aria-hidden="true">你打的每一個字，</span>
+        <span class="statement-line tone-accent" aria-hidden="true">都只留在你的電腦。</span>
+      </p>
+      <div class="statement-notes">
+        <p>流雲在你的瀏覽器裡運作：不用帳戶，也不上傳你打的字。</p>
+        <p class="aside-note">沒有廣告或追蹤。只有你主動安裝或更新輸入方式、開啟設定同步時，才會用到網路。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="closing-drift" aria-hidden="true">
+      <svg class="wind drift-ink" viewBox="0 0 1440 640" focusable="false"><use href="#wind" /></svg>
+    </div>
+    <div class="wrap">
+      <p class="eyebrow">流雲</p>
+      <h2 id="closing-title">先裝來試試，<br /><em>不合用就移除。</em></h2>
+      <p class="closing-lead">免費、開源。在 Chrome、Edge 與 Firefox 上，用你原本的打法打中文。</p>
+      <div class="closing-actions">
+        <a class="btn btn-primary" href="#start">安裝流雲</a>
+        <a class="closing-link" href="https://github.com/fixicelo/liuyun-ime" rel="noreferrer">在 GitHub 看原始碼</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-wind" aria-hidden="true">
+    <svg class="wind" viewBox="0 0 1440 640" focusable="false"><use href="#wind" /></svg>
+  </div>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" aria-label="流雲輸入法，回到頁首">
+          <img src="assets/icon-128.png" width="30" height="30" alt="" />
+          <span class="brand-name">流雲輸入法</span>
+        </a>
+        <p class="foot-blurb">流雲把 Rime 帶進瀏覽器：Chrome、Edge 與 Firefox 的網頁，用你熟悉的中文輸入法打字。</p>
+      </div>
+      <div class="foot-col">
+        <h3>導覽</h3>
+        <ul>
+          <li><a href="#why">為什麼</a></li>
+          <li><a href="#features">功能</a></li>
+          <li><a href="#schemes">輸入方式</a></li>
+          <li><a href="#start">安裝</a></li>
+          <li><a href="#faq">常見問題</a></li>
+          <li><a href="converter.html">轉換工具</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>專案</h3>
+        <ul>
+          <li><a href="https://github.com/fixicelo/liuyun-ime" rel="noreferrer">GitHub</a></li>
+          <li><a href="https://github.com/fixicelo/liuyun-ime/issues" rel="noreferrer">問題回報</a></li>
+          <li><a href="https://github.com/fixicelo/liuyun-ime/blob/main/PRIVACY.md" rel="noreferrer">私隱政策</a></li>
+          <li><a href="https://github.com/fixicelo/liuyun-ime/blob/main/LICENSE" rel="noreferrer">授權（AGPL-3.0）</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>流雲輸入法 · 非 Rime 官方，以開源的 Rime 輸入法框架為基礎。Rime 及各輸入方案、詞典的著作權屬原作者。</p>
+      <p>免費・開源・無廣告。</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="mobile-menu" id="mobile-menu" aria-labelledby="mobile-menu-title">
+  <div class="mobile-top">
+    <span class="brand">
+      <img src="assets/icon-128.png" width="30" height="30" alt="" />
+      <span class="brand-name" id="mobile-menu-title">流雲輸入法</span>
+    </span>
+    <form method="dialog">
+      <button class="mobile-close" type="submit">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="m4 4 10 10M14 4 4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="sr-only">關閉選單</span>
+      </button>
+    </form>
+  </div>
+  <nav aria-label="手機選單">
+    <ul class="mobile-links">
+      <li><a href="#why">為什麼</a></li>
+      <li><a href="#features">功能</a></li>
+      <li><a href="#schemes">輸入方式</a></li>
+      <li><a href="#start">安裝</a></li>
+      <li><a href="#faq">常見問題</a></li>
+      <li><a href="converter.html">轉換工具</a></li>
+    </ul>
+  </nav>
+  <a class="btn btn-primary" href="#start">安裝流雲</a>
+  <p class="mobile-note">Chrome・Edge・Firefox ｜ 免費・開源 ｜ 無需帳戶</p>
+</dialog>
+
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
+<script src="theme.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const html = document.documentElement;
+
+  // ---------- sticky header hairline ----------
+  const head = document.getElementById('site-head');
+  let ticking = false;
+
+  // ---------- mobile menu (native modal dialog: focus trap + Esc for free) ----------
+  const menuBtn = document.getElementById('menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  if (menuBtn && menu && typeof menu.showModal === 'function') {
+    let pendingAnchor = null;
+    let lockedScrollY = 0;
+    menuBtn.addEventListener('click', () => {
+      lockedScrollY = window.scrollY;
+      menu.showModal();
+      html.classList.add('menu-open');
+    });
+    // overflow:hidden stops touch and wheel scrolling, but programmatic scrolls
+    // still move the page. Put it back while the menu is open.
+    window.addEventListener('scroll', () => {
+      if (html.classList.contains('menu-open') && window.scrollY !== lockedScrollY) {
+        window.scrollTo(0, lockedScrollY);
+      }
+    }, { passive: true });
+    menu.addEventListener('click', (event) => {
+      if (event.target === menu) { menu.close(); return; }   // click on the backdrop
+      const link = event.target.closest ? event.target.closest('a') : null;
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      // Closing the dialog interrupts Chrome's smooth scroll for a native
+      // #anchor link (its queued close event returns focus to the menu button,
+      // scrolling up again). So remember the target and scroll once it settles.
+      if (href.charAt(0) === '#' && href.length > 1) {
+        const target = document.getElementById(href.slice(1));
+        if (target) {
+          event.preventDefault();
+          pendingAnchor = target;
+          if (history.pushState) history.pushState(null, '', href);
+          menu.close();
+          return;
+        }
+      }
+      menu.close();
+    });
+    menu.addEventListener('close', () => {
+      html.classList.remove('menu-open');
+      menuBtn.focus({ preventScroll: true });
+      if (!pendingAnchor) return;
+      const target = pendingAnchor;
+      pendingAnchor = null;
+      requestAnimationFrame(() => {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        target.scrollIntoView();
+      });
+    });
+  }
+
+  // ---------- gentle section reveals ----------
+  const reveals = Array.from(document.querySelectorAll('.reveal'));
+  if (html.classList.contains('js') && reveals.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    reveals.forEach((el) => io.observe(el));
+  }
+
+  // ---------- word-by-word statement as you scroll ----------
+  const statement = document.querySelector('.statement-text');
+  let words = [];
+  if (statement && html.classList.contains('js')) {
+    const originalLabel = (statement.getAttribute('aria-label') || statement.textContent)
+      .replace(/\s+/g, ' ').trim();
+    statement.setAttribute('aria-label', originalLabel);
+    for (const line of statement.querySelectorAll('.statement-line')) {
+      const accent = line.classList.contains('tone-accent');
+      const text = line.textContent;
+      line.textContent = '';
+      if (window.LiuYunI18n && window.LiuYunI18n.lang === 'en') {
+        for (const token of text.split(/(\s+)/)) {
+          if (!token) continue;
+          if (/^\s+$/.test(token)) { line.appendChild(document.createTextNode(token)); continue; }
+          const word = document.createElement('span');
+          word.className = 'word' + (accent ? ' word-accent' : '');
+          word.textContent = token;
+          line.appendChild(word);
+          words.push(word);
+        }
+      } else {
+        for (const ch of Array.from(text)) {
+          const word = document.createElement('span');
+          word.className = 'word' + (accent ? ' word-accent' : '');
+          word.textContent = ch;
+          line.appendChild(word);
+          words.push(word);
+        }
+      }
+    }
+  }
+
+  let lastLit = -1;
+  function updateWords() {
+    if (!words.length) return;
+    const vh = window.innerHeight;
+    const top = statement.getBoundingClientRect().top;
+    const start = vh * 0.82;
+    const end = Math.min(vh * 0.32, start - 120);
+    let progress = (start - top) / (start - end);
+    progress = Math.max(0, Math.min(1, progress));
+    const lit = Math.round(progress * words.length);
+    if (lit === lastLit) return;
+    lastLit = lit;
+    for (let i = 0; i < words.length; i++) {
+      words[i].classList.toggle('is-lit', i < lit);
+    }
+  }
+
+  function onScroll() {
+    head.classList.toggle('is-stuck', window.scrollY > 8);
+    updateWords();
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  window.addEventListener('resize', updateWords);
+  onScroll();
+})();
+</script>
+</body>
+</html>

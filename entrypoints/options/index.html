@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="wxt.openInTab" content="true" />
+    <title>流雲輸入法 · 設定</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">跳至主要內容</a>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="brand" href="#general" aria-label="流雲輸入法設定">
+          <img src="/icon/48.png" width="34" height="34" alt="" />
+          <span class="brand-copy">
+            <strong>流雲輸入法</strong>
+            <small>瀏覽器擴充設定</small>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="設定分類">
+          <button class="nav-item is-active" type="button" data-page="general">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <span>一般</span>
+          </button>
+          <button class="nav-item" type="button" data-page="appearance">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.8 2.2-1.8 0-1.5-1.6-1.8-1.6-3.2 0-1 .8-1.8 2-1.8H16a5 5 0 0 0 5-5C21 5.6 17 3 12 3Z" /><circle cx="7.5" cy="10" r="1" /><circle cx="10" cy="6.8" r="1" /><circle cx="14" cy="6.8" r="1" /></svg>
+            <span>外觀</span>
+          </button>
+          <button class="nav-item" type="button" data-page="sites">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg>
+            <span>網站</span>
+          </button>
+          <button class="nav-item" type="button" data-page="schemas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h10v4H4zM4 17h7v2H4z" /></svg>
+            <span>輸入方案</span>
+          </button>
+          <button class="nav-item" type="button" data-page="advanced">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13 4l-2 16" /></svg>
+            <span>進階</span>
+          </button>
+          <button class="nav-item" type="button" data-page="diagnostics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6" /></svg>
+            <span>診斷</span>
+          </button>
+          <button class="nav-item" type="button" data-page="about">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" /></svg>
+            <span>關於</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span class="version-pill" id="version-pill"></span>
+          <p><a href="#diagnostics">打不出字？</a></p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <p class="eyebrow" id="page-eyebrow">設定</p>
+            <h1 id="page-title">一般</h1>
+            <p id="page-subtitle">調整輸入方案與日常輸入行為。</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="history-actions"><button class="history-button" type="button" id="settings-undo" aria-label="復原上一次設定變更" title="復原（Ctrl Z）" disabled>↶</button><button class="history-button" type="button" id="settings-redo" aria-label="重做設定變更" title="重做（Ctrl Shift Z）" disabled>↷</button></div>
+            <button class="search-trigger" type="button" id="settings-search" aria-label="搜尋設定">
+              <span>搜尋設定</span><kbd>Ctrl K</kbd>
+            </button>
+            <div class="lang-switch" id="language" role="group" data-no-i18n title="介面語言" aria-label="介面語言">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg>
+              <button type="button" class="lang-option" data-setting="language" data-setting-value="auto" lang="zh-Hant" aria-pressed="true">自動</button>
+              <button type="button" class="lang-option" data-setting="language" data-setting-value="zh-Hant" lang="zh-Hant" aria-pressed="false">繁體中文</button>
+              <button type="button" class="lang-option" data-setting="language" data-setting-value="zh-Hans" lang="zh-Hans" aria-pressed="false">简体中文</button>
+              <button type="button" class="lang-option" data-setting="language" data-setting-value="en" lang="en" aria-pressed="false">English</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="content" id="content" tabindex="-1"></div>
+        <p class="sr-only" id="live-region" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+    <div class="search-overlay" id="search-overlay" hidden>
+      <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+        <div class="search-head">
+          <h2 id="search-title">搜尋設定</h2>
+          <kbd>Esc</kbd>
+        </div>
+        <input id="search-input" type="search" placeholder="例如：字級、部署、排除網站、候選…" autocomplete="off" />
+        <div class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></div>
+        <p class="search-foot">↑↓ 選擇 · Enter 前往 · Esc 關閉</p>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

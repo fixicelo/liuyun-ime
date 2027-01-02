@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Compile, unit tests, engine tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cache engine assets
+        uses: actions/cache@v4
+        with:
+          path: public/engine
+          key: engine-${{ hashFiles('scripts/engine-lock.json', 'scripts/prepare-engine.mjs') }}
+      - name: Fetch pinned engine
+        run: pnpm engine:fetch
+      - name: Typecheck
+        run: pnpm compile
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: Build Chrome MV3
+        run: pnpm build
+      - name: Engine tests
+        run: pnpm test:engine
+      - name: Upload Chrome build
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-mv3
+          path: .output/chrome-mv3
+          retention-days: 7
+
+  e2e-fast:
+    name: Fast browser e2e
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cache engine assets
+        uses: actions/cache@v4
+        with:
+          path: public/engine
+          key: engine-${{ hashFiles('scripts/engine-lock.json', 'scripts/prepare-engine.mjs') }}
+      - name: Fetch pinned engine
+        run: pnpm engine:fetch
+      - name: Build Chrome MV3
+        run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm dlx playwright@1.66.1 install --with-deps chromium
+      - name: Run fast e2e
+        run: node tests/e2e/run-all.mjs --tier=fast --no-build --no-unit
+
+  e2e-heavy:
+    name: Heavy browser e2e (main only)
+    # 部署、下載與 iframe 路徑較慢，只在 main 與手動觸發時跑。
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: e2e-fast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cache engine assets
+        uses: actions/cache@v4
+        with:
+          path: public/engine
+          key: engine-${{ hashFiles('scripts/engine-lock.json', 'scripts/prepare-engine.mjs') }}
+      - name: Fetch pinned engine
+        run: pnpm engine:fetch
+      - name: Build Chrome MV3
+        run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm dlx playwright@1.66.1 install --with-deps chromium
+      - name: Run heavy e2e
+        run: node tests/e2e/run-all.mjs --tier=heavy --jobs=1 --no-build --no-unit

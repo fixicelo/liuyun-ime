@@ -1,0 +1,140 @@
+/* 流雲官網共用：顏色 token、明暗主題、主題選單。 */
+
+@font-face {
+  font-family: "Noto Serif TC";
+  src: url("assets/noto-serif-tc-subset.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  accent-color: var(--accent);
+
+  --paper: #f3f7fb;
+  --paper-raised: #fbfdff;
+  --paper-deep: #e8f0f6;
+  --ink: #101b2e;
+  --ink-soft: #34495d;
+  --muted: #556a7d;
+  --rule: #d3dfe9;
+  --rule-strong: #9db3c5;
+  --accent: #186c99;
+  --accent-deep: #0f4f73;
+  --accent-light: #8bd8f7;
+  --accent-soft: #dceffa;
+  --on-accent: #ffffff;
+  --night: #0b1522;
+  --on-dark: #eff5fa;
+  --on-dark-soft: #b6c8d7;
+  --sky: #4f86a4;
+  --warn: #7a4708;
+  --warn-bg: #fbf1dc;
+  --warn-line: #e3c78e;
+  --err: #9b3221;
+  --err-bg: #f8e9e3;
+  --err-line: #e4bdae;
+  --ok: #2f6b43;
+
+  --serif: "Noto Serif TC", "Songti TC", "Songti SC", "Noto Serif CJK TC", "Source Han Serif TC", "PMingLiU", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad-x: clamp(20px, 5vw, 64px);
+}
+
+/* 跟隨系統；用戶明確選了「淺色」就不要被系統深色蓋過。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0d1724;
+    --paper-raised: #142232;
+    --paper-deep: #101d2c;
+    --ink: #e9f0f7;
+    --ink-soft: #bfd0de;
+    --muted: #92a8ba;
+    --rule: #263a4e;
+    --rule-strong: #47657d;
+    --accent: #7fd0f5;
+    --accent-deep: #b3e6fb;
+    --accent-light: #a5e0fa;
+    --accent-soft: #173149;
+    --on-accent: #071522;
+    --night: #08121d;
+    --on-dark: #eef5fa;
+    --on-dark-soft: #b6c8d7;
+    --sky: #6ca9ca;
+    --warn: #e6b96b;
+    --warn-bg: #2a2110;
+    --warn-line: #5a4620;
+    --err: #f0a79a;
+    --err-bg: #2c1815;
+    --err-line: #5a312a;
+    --ok: #8fd0a4;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1724;
+  --paper-raised: #142232;
+  --paper-deep: #101d2c;
+  --ink: #e9f0f7;
+  --ink-soft: #bfd0de;
+  --muted: #92a8ba;
+  --rule: #263a4e;
+  --rule-strong: #47657d;
+  --accent: #7fd0f5;
+  --accent-deep: #b3e6fb;
+  --accent-light: #a5e0fa;
+  --accent-soft: #173149;
+  --on-accent: #071522;
+  --night: #08121d;
+  --on-dark: #eef5fa;
+  --on-dark-soft: #b6c8d7;
+  --sky: #6ca9ca;
+  --warn: #e6b96b;
+  --warn-bg: #2a2110;
+  --warn-line: #5a4620;
+  --err: #f0a79a;
+  --err-bg: #2c1815;
+  --err-line: #5a312a;
+  --ok: #8fd0a4;
+}
+
+/* ---------- 主題選單（兩頁共用） ---------- */
+.theme-picker { position: relative; z-index: 60; }
+.theme-picker > summary { list-style: none; }
+.theme-picker > summary::-webkit-details-marker { display: none; }
+.theme-picker > summary::marker { content: ""; }
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--rule-strong); border-radius: 999px;
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-picker[open] .theme-btn { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.theme-btn svg { display: block; }
+.theme-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 90;
+  display: grid; gap: 2px; min-width: 176px; padding: 8px;
+  background: var(--paper-raised); border: 1px solid var(--rule-strong); border-radius: 12px;
+  box-shadow: 0 16px 32px -24px rgba(0, 0, 0, .45);
+}
+.theme-head {
+  margin: 2px 10px 5px; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .14em; color: var(--muted);
+}
+.theme-panel button {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin: 0;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--ink); font: inherit; font-size: 14px; line-height: 1.5;
+  letter-spacing: .02em; text-align: left; cursor: pointer;
+}
+.theme-panel button:hover { background: var(--accent-soft); color: var(--ink); }
+.theme-panel button[aria-pressed="true"] { color: var(--accent); }
+.theme-panel button[aria-pressed="true"]::after {
+  content: ""; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: currentColor;
+}
